@@ -1,0 +1,31 @@
+# --- Datasets (never commit) ------------------------------------------
+# CIC-IoT-2023 folder with the 63 CSV files, wherever it sits in the repo
+CIC-IOT-2023/
+CIC-IoT-2023/
+CICIoT2023/
+cic-iot-2023/
+# ToN-IoT (later)
+ToN-IoT/
+TON_IoT/
+ton-iot/
+# raw downloads and everything the data scripts produce
+data/raw/
+data/prepared/
+*.csv
+*.csv.gz
+*.zip
+*.parquet
+# NOTE: data/ itself is NOT ignored: it holds the data scripts (data/*.py) and the small pilot task file
+# (data/pilot_tasks/) that the reproduction check needs.
+
+# --- Experiment outputs -----------------------------------------------
+results/
+
+# --- Python -----------------------------------------------------------
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+.venv/
+venv/
+*.log

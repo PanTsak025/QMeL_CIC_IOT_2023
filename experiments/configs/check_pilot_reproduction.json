@@ -1,0 +1,37 @@
+{
+  "name": "check_pilot_reproduction",
+  "dataset": "CIC-IoT-2023 (Study 1 pilot task file)",
+  "task_dir": "data/pilot_tasks",
+  "purpose": "Reproduce the Study 1 sweep: Spoofing, mRMR, 2 qubits, 10 rows, seeds 0-8 (VQC 300 steps, end-to-end 600)",
+  "tasks": [
+    "Spoofing_vs_Benign"
+  ],
+  "qubits": [
+    2
+  ],
+  "n_train": [
+    10
+  ],
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "arms": [
+    "A3",
+    "A4",
+    "A6",
+    "A12"
+  ],
+  "classical": [],
+  "settings": {
+    "vqc_steps": 300,
+    "e2e_steps": 600
+  }
+}

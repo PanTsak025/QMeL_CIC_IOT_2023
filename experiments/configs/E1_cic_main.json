@@ -1,0 +1,62 @@
+{
+  "name": "E1_cic_main",
+  "dataset": "CIC-IoT-2023",
+  "task_dir": "data/prepared/cic/tasks/F2",
+  "purpose": "PROTOCOL 8.1 E1: main benchmark, feature set F2, 4 qubits, 200 rows per class, 10 seeds",
+  "tasks": [
+    "DDoS_vs_Benign",
+    "DoS_vs_Benign",
+    "Mirai_vs_Benign",
+    "Recon_vs_Benign",
+    "Spoofing_vs_Benign",
+    "BruteForce_vs_Benign",
+    "Web_vs_Benign",
+    "AllAttacks_vs_Benign",
+    "Families8"
+  ],
+  "qubits": [
+    4
+  ],
+  "n_train": [
+    200
+  ],
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "arms": [
+    "A1",
+    "A2",
+    "A3",
+    "A4",
+    "A5",
+    "A6",
+    "A7",
+    "A8",
+    "A9",
+    "A10",
+    "A11",
+    "A12",
+    "A13",
+    "A14",
+    "A15",
+    "A16"
+  ],
+  "classical": [
+    "LogReg",
+    "RF",
+    "RBF-SVM",
+    "MLP-matched",
+    "RBF-mean",
+    "RF-all"
+  ],
+  "settings": {}
+}
