@@ -76,7 +76,7 @@ def fit_classical(names, A_tr, y_tr, A_va, y_va, X_tr_all, X_va_all, n_classes, 
                     A_tr, y_tr, A_va, y_va)
         out["RF"] = _proba_scores(m, binary)
     if "RBF-SVM" in names:
-        m = _select([SVC(C=c, gamma="scale", probability=False, decision_function_shape="ovr")
+        m = _select([SVC(C=c, gamma="scale", decision_function_shape="ovr")
                      for c in (0.1, 1, 10, 100)], A_tr, y_tr, A_va, y_va)
         out["RBF-SVM"] = (lambda X, m=m: m.decision_function(X))
     if "MLP-matched" in names:

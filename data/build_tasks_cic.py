@@ -5,7 +5,8 @@ Tasks (PROTOCOL 4.1):
     <Family>_vs_Benign      7 binary tasks (DDoS, DoS, Mirai, Recon, Spoofing, BruteForce, Web)
     AllAttacks_vs_Benign    attack class drawn in EQUAL shares from the 7 families
     Families8               8 classes (Benign + 7 families)
-    Labels34                34 original labels (optional appendix; rare labels get fewer rows, reported)
+    Labels34                34 original labels (optional appendix E8). Seven rare labels have fewer than 6,000 training
+                            rows, so this task is built with smaller slices: --n-val 100 --n-sel 500 (PROTOCOL 8.3)
 
 Rows per class, in the content-defined order of the pools (order_key), from DISJOINT slices (PROTOCOL 4.4):
     train split:  validation (500) | selection pool (5,000) | [benign only: calibration (10,000)] | candidates (<= 20,000)
@@ -18,14 +19,18 @@ Feature sets (PROTOCOL 4.3):
     F2  without construction-dependent features: Number (packets per record = the window size chosen per family)
         and Tot sum (sum over that window)                                                     <- primary
     F3  F2 without the environment-sensitive features Time_To_Live, HTTPS, IAT                  <- sensitivity
-Cleaning of the remaining features, decided on the candidates only (as in the pilot): negative IAT -> 0; constant
-columns dropped; Spearman |rho| >= 0.999 duplicates dropped; log1p where it lowers |skewness|.
+GLOBAL preprocessing, decided once per feature set on the training split and identical for every task (as in the
+conference-paper pipeline): negative IAT -> 0; constant columns dropped; Spearman |rho| >= 0.999 duplicates dropped;
+log1p where it lowers |skewness|. Rows: equal shares of every family (up to --n-global each), validation rows excluded.
+PER TASK: the mRMR ranking on the task's selection pool (features constant in that pool are not candidates).
+PER TRAINING SUBSET (in the runner): the angle scaling to [0, pi] from the training rows' 1st/99th percentiles.
 Screening (reported, never used to drop): every feature's single-feature stump (fit on candidates, macro-F1 on
 validation); flagged if >= --flag-f1 (0.90).
 
     python data/build_tasks_cic.py --prepared data/prepared/cic --feature-set F2
     python data/build_tasks_cic.py --prepared data/prepared/cic --feature-set F1 F3
-Outputs: <prepared>/tasks/<feature set>/<task>.npz / .json and reports/screening_<feature set>.csv
+Outputs: <prepared>/tasks/<feature set>/<task>.npz / .json, reports/global_preprocessing_<feature set>.json
+and reports/screening_<feature set>_<task>.csv
 """
 from __future__ import annotations
 
@@ -106,9 +111,62 @@ def task_classes(name, labels_of_family):
     raise ValueError(name)
 
 
-# ----------------------------------------------------------------------------------- one task
-def build(name, fs, a, meta, out_dir):
+# ----------------------------------------------------------------------------------- global preprocessing
+def global_preprocessing(a, meta, fs):
+    """Decided ONCE per feature set on the training split, then applied unchanged to every task (PROTOCOL 4.4):
+    negative IAT -> 0, constant columns dropped, Spearman |rho| >= 0.999 duplicates dropped (the first in column order
+    is kept), log1p where it lowers |skewness|. Rows: the first --n-global training rows of EVERY family in content
+    order (equal shares, so the flood families do not dominate), EXCLUDING every row that any task uses for
+    validation (the first --global-val = 500 rows of each family and of each original label, which covers every task's
+    validation slice, also when a task is built with a smaller --n-val). Test rows are in the other split. The decisions
+    therefore do not depend on the slice sizes of the task being built, and every invocation writes the same report."""
     from scipy.stats import skew, spearmanr
+    path = os.path.join(a.prepared, "reports", f"global_preprocessing_{fs}.json")
+    feats = list(meta["features"])
+    reason = {f: "" for f in feats}
+    for f in FEATURE_SETS[fs]:
+        if f in reason:
+            reason[f] = f"feature set {fs}: " + ("construction-dependent" if f in CONSTRUCTION else "environment-sensitive")
+    parts, used = [], {}
+    for fam in FAMILIES:
+        df = read_first(a.pools, fam, "train", a.n_global + a.global_val * 40, feats)
+        fam_rank = np.arange(len(df))
+        lab_rank = df.groupby("label").cumcount().to_numpy()
+        df = df[(fam_rank >= a.global_val) & (lab_rank >= a.global_val)].head(a.n_global)
+        used[fam] = int(len(df))
+        parts.append(df[feats].to_numpy("float64"))
+    X = np.vstack(parts)
+    col = {f: i for i, f in enumerate(feats)}
+    if "IAT" in col:
+        X[:, col["IAT"]] = np.maximum(X[:, col["IAT"]], 0.0)
+    alive = lambda: [f for f in feats if not reason[f]]
+    for f in alive():
+        if np.nanstd(X[:, col[f]]) == 0:
+            reason[f] = "constant (global)"
+    al = alive()
+    rho = np.abs(np.atleast_2d(spearmanr(X[:, [col[f] for f in al]]).statistic))
+    pairs = []
+    for i in range(len(al)):
+        for j in range(i + 1, len(al)):
+            if rho[i, j] >= 0.999:
+                pairs.append((al[i], al[j], float(rho[i, j])))
+                if not reason[al[i]] and not reason[al[j]]:
+                    reason[al[j]] = f"redundant with {al[i]} (|rho|={rho[i, j]:.4f}, global)"
+    kept = alive()
+    log1p = [f for f in kept if X[:, col[f]].min() >= 0 and abs(skew(np.log1p(X[:, col[f]]))) < abs(skew(X[:, col[f]]))]
+    G = {"feature_set": fs, "kept": kept, "log1p": log1p, "dropped": {f: v for f, v in reason.items() if v},
+         "redundant_pairs(|rho|>=0.999)": pairs, "rows_per_family": used, "rows_total": int(len(X)),
+         "source": f"global, {fs}: first {a.n_global} training rows per family (content order), validation rows excluded"}
+    json.dump(G, open(path, "w"), indent=2)
+    print(f"  global preprocessing {fs}: {len(kept)} eligible features from {len(X):,} training rows "
+          f"({used}); dropped: {G['dropped']}")
+    print(f"  redundant pairs: {[(x, y) for x, y, _ in pairs]}; log1p on {len(log1p)} features")
+    return G
+
+
+# ----------------------------------------------------------------------------------- one task
+def build(name, fs, a, meta, out_dir, G):
+    from scipy.stats import spearmanr
     from sklearn.feature_selection import mutual_info_classif
     from sklearn.metrics import f1_score
     from sklearn.preprocessing import StandardScaler
@@ -137,34 +195,17 @@ def build(name, fs, a, meta, out_dir):
     if binary:
         S["calib"], S["big"] = stack("calib"), stack("big")
 
-    # ---- cleaning, decided on the candidates
+    # ---- GLOBAL preprocessing of this feature set (decided once, identical for every task)
     col = {f: i for i, f in enumerate(feats)}
-    reason = {f: "" for f in feats}
-    for f in FEATURE_SETS[fs]:
-        if f in reason:
-            reason[f] = f"feature set {fs}: " + ("construction-dependent" if f in CONSTRUCTION else "environment-sensitive")
+    kept, log1p = G["kept"], G["log1p"]
     if "IAT" in col:
         for X, _, _ in S.values():
             X[:, col["IAT"]] = np.maximum(X[:, col["IAT"]], 0.0)
-    alive = lambda: [f for f in feats if not reason[f]]
-    Xc, yc, _ = S["cand"]
-    for f in alive():
-        if np.nanstd(Xc[:, col[f]]) == 0:
-            reason[f] = "constant in candidates"
-    al = alive()
-    rho = np.abs(np.atleast_2d(spearmanr(Xc[:, [col[f] for f in al]]).statistic))
-    for i in range(len(al)):
-        if reason[al[i]]:
-            continue
-        for j in range(i + 1, len(al)):
-            if not reason[al[j]] and rho[i, j] >= 0.999:
-                reason[al[j]] = f"redundant with {al[i]} (|rho|={rho[i, j]:.4f})"
-    kept = alive()
-    log1p = [f for f in kept if Xc[:, col[f]].min() >= 0 and abs(skew(np.log1p(Xc[:, col[f]]))) < abs(skew(Xc[:, col[f]]))]
     li = [col[f] for f in log1p]
     for X, _, _ in S.values():
         X[:, li] = np.log1p(X[:, li])
     ki = [col[f] for f in kept]
+    Xc, yc, _ = S["cand"]
 
     # ---- screening: single-feature stumps (fit on candidates, macro-F1 on validation)
     Xv, yv, _ = S["val"]
@@ -174,11 +215,13 @@ def build(name, fs, a, meta, out_dir):
         stump[f] = float(f1_score(yv, st.predict(Xv[:, [col[f]]]), average="macro"))
     flagged = [f for f in kept if stump[f] >= a.flag_f1]
 
-    # ---- mRMR ranking on the SELECTION pool only
+    # ---- PER-TASK mRMR ranking on the SELECTION pool only; features constant in this task's pool are not candidates
     Xs, ys, _ = S["sel"]
-    Z = StandardScaler().fit_transform(Xs[:, ki])
+    cand = [f for f in kept if np.nanstd(Xs[:, col[f]]) > 0]
+    ci = [col[f] for f in cand]
+    Z = StandardScaler().fit_transform(Xs[:, ci])
     mi = mutual_info_classif(Z, ys, random_state=a.seed)
-    r = np.abs(np.atleast_2d(spearmanr(Z).statistic)) if len(ki) > 1 else np.ones((1, 1))
+    r = np.abs(np.atleast_2d(spearmanr(Z).statistic)) if len(ci) > 1 else np.ones((1, 1))
     r = np.nan_to_num(r, nan=0.0)
     ranking = []
     for j in np.argsort(mi)[::-1]:
@@ -186,7 +229,7 @@ def build(name, fs, a, meta, out_dir):
             ranking.append(int(j))
         if len(ranking) == a.rank_top:
             break
-    ranking = [kept[j] for j in ranking]
+    ranking = [cand[j] for j in ranking]
 
     # ---- save
     os.makedirs(out_dir, exist_ok=True)
@@ -200,10 +243,11 @@ def build(name, fs, a, meta, out_dir):
     np.savez_compressed(os.path.join(out_dir, f"{name}.npz"), **arrays)
     info = {"task": name, "feature_set": fs, "classes": [c for c, _, _ in classes], "y": "0..K-1 in class order",
             "class_sources": {c: [f"{f}:{l or 'all labels'}" for f, l in src] for c, src, _ in classes},
-            "rows_per_class": counts, "features_kept": kept, "dropped": {f: v for f, v in reason.items() if v},
-            "log1p_applied": log1p, "stump_val_macroF1": stump, "flagged_by_stump(>=%.2f)" % a.flag_f1: flagged,
+            "rows_per_class": counts, "features_kept": kept, "dropped_globally": G["dropped"],
+            "log1p_applied": log1p, "global_preprocessing": G["source"],
+            "excluded_from_ranking(constant in selection pool)": [f for f in kept if f not in cand], "stump_val_macroF1": stump, "flagged_by_stump(>=%.2f)" % a.flag_f1: flagged,
             "mRMR_ranking": ranking, "mRMR_on": "selection pool (disjoint from candidates, validation and test)",
-            "MI_selection_pool": {kept[j]: float(mi[j]) for j in range(len(kept))}, "seed": a.seed,
+            "MI_selection_pool": {cand[j]: float(mi[j]) for j in range(len(cand))}, "seed": a.seed,
             "note": "X is cleaned and log-transformed but not scaled: scale on the training rows of each run."}
     json.dump(info, open(os.path.join(out_dir, f"{name}.json"), "w"), indent=2)
     small = {c: v for c, v in counts.items() if v.get("cand", 0) < 800 or v.get("test", 0) < a.n_test}
@@ -227,6 +271,10 @@ def main():
     p.add_argument("--n-big", type=int, default=50000)
     p.add_argument("--rank-top", type=int, default=12)
     p.add_argument("--flag-f1", type=float, default=0.90)
+    p.add_argument("--n-global", type=int, default=50000,
+                   help="training rows PER FAMILY for the global preprocessing decisions (equal shares)")
+    p.add_argument("--global-val", type=int, default=500,
+                   help="validation rows excluded from the global sample, per family and per label (keep at 500)")
     p.add_argument("--seed", type=int, default=0)
     a = p.parse_args()
     a.pools = os.path.join(a.prepared, "pools")
@@ -234,11 +282,13 @@ def main():
     os.makedirs(os.path.join(a.prepared, "reports"), exist_ok=True)
     for fs in a.feature_set:
         print(f"[tasks] feature set {fs}")
+        G = global_preprocessing(a, meta, fs)
         rep = []
         for t in a.tasks:
-            rep += build(t, fs, a, meta, os.path.join(a.prepared, "tasks", fs))
+            rep += build(t, fs, a, meta, os.path.join(a.prepared, "tasks", fs), G)
         R = pd.DataFrame(rep)
-        R.to_csv(os.path.join(a.prepared, "reports", f"screening_{fs}.csv"), index=False)
+        for t, sub in R.groupby("task"):
+            sub.to_csv(os.path.join(a.prepared, "reports", f"screening_{fs}_{t}.csv"), index=False)
         piv = R.pivot_table(index="feature", columns="task", values="stump_val_macroF1").round(3)
         print(f"\nsingle-feature stump macro-F1 on validation ({fs}); flagged if >= {a.flag_f1}:")
         print(piv.to_string())

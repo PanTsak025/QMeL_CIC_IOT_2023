@@ -1,9 +1,21 @@
 ---
-title: "Research protocol (draft v0.4): Learning Quantum Representations for Network Intrusion Detection"
-subtitle: "Target: International Journal of Information Security (IJIS). Status: DRAFT, to be frozen after the timing pilot. Nothing has been run under this protocol."
+title: "Research protocol v1.0 (frozen for E1, 2026-12-15): Learning Quantum Representations for Network Intrusion Detection"
+subtitle: "Target: International Journal of Information Security (IJIS). Status: FROZEN after the timing pilot; any later change is recorded in Section 0 with its date and reason."
 ---
 
-# 0. Changes in v0.4 (alignment with the implementation)
+# 0. Changes in v1.0 (2026-12-15)
+
+- **Frozen after the timing pilot.** No design change. Validation macro-F1 is now recorded for every model, so the best quantum arm and the best classical model (P7) are chosen on validation only. The deprecated `probability` argument of the RBF-SVM was removed (no effect on results).
+- **Measured timings** replace the hypothetical table in Section 8 (single worker, one job = all 20 arms + 6 classical models): Spoofing 4 qubits / 200 rows 179 s; Spoofing 8 qubits / 800 rows 1,933 s; 8-class 4 qubits / 200 rows 274 s; 34-class 6 qubits / 200 rows 2,128 s; the λ selection of A15 adds 84–377 s once per configuration.
+- **E1 estimate:** 90 jobs at about 140 s (binary) and 220 s (8-class) = about 3.7 h of compute, about 1 h with 8 workers.
+
+# 0a. Changes in v0.5
+
+- **E0 (CIC) done:** cleaning counts, global preprocessing and screening are recorded in `docs/E0_data_audit.md`. Consequences: the flood tasks stay a ceiling group; no environment-sensitive feature is removed by rule; C-M34 needs smaller slices.
+
+- **Preprocessing split into three levels** (Section 4.4): **global** (cleaning, constant and redundant columns, log1p; identical for every task, as in the earlier conference pipeline), **per task** (mRMR ranking on the selection pool), **per training subset** (angle scaling). v0.4 decided the column cleaning per task.
+
+# 0b. Changes in v0.4 (alignment with the implementation)
 
 - **Construction-dependent features:** `Number` and `Tot sum` only. The 39-feature release has no `Weight` column.
 - **$\lambda$ for A15:** chosen per configuration (task, qubits, training size) on seed 0; ties go to the smallest $\lambda$ (closest to plain end-to-end training).
@@ -12,7 +24,7 @@ subtitle: "Target: International Journal of Information Security (IJIS). Status:
 - **Slice sizes per class** (Section 4.4) fixed as implemented.
 - **Reproduction check passed:** the new code reproduces 36/36 per-seed values of the Study 1 sweep (Spoofing, 2 qubits, 10 rows, seeds 0–8: fixed VQC, QMeL + frozen VQC, end-to-end, QMeL + fidelity).
 
-# 0b. Changes from v0.2
+# 0c. Changes from v0.2
 
 - **Four research questions** instead of five.
 - **Kernel–target alignment (KTA)** added as a third, supplementary training objective. The QMeL ↔ KTA relation is stated exactly (Section 5.2).
@@ -108,6 +120,25 @@ Notation: $D_{\mathrm{HS}} = \mathrm{Tr}[(\rho-\sigma)^2]$, following Lloyd et a
 The ToN-IoT equivalents are decided by the same screening in E0.
 
 ## 4.4 Splits, sizes and feature selection
+
+**Three levels of preprocessing:**
+
+| Operation | Global (per dataset and feature set) | Per task | Per training subset |
+|---|---|---|---|
+| Invalid records, duplicates, label conflicts, hash split | ✓ | | |
+| Removal of the feature set's excluded features (F2: construction-dependent; F3: + environment-sensitive) | ✓ | | |
+| Negative IAT → 0; constant features; Spearman $\lvert\rho\rvert \ge 0.999$ redundancy; choice of log1p features | ✓ | | |
+| Mutual information and mRMR ranking (selection pool; features constant in that pool excluded) | | ✓ | |
+| Top 2, 4, 6 or 8 features | | ✓ | |
+| Percentile-based angle scaling to $[0, \pi]$ | | | ✓ |
+| Quantum representation learning, classical models | | | ✓ |
+
+- **Rows for the global decisions:** the first 50,000 training rows of **every** family in content order (equal shares, so the flood families do not dominate), **excluding every validation row** of every task. Test rows are in the other split. The decisions are saved in `reports/global_preprocessing_<feature set>.json`.
+- **Why global:** all tasks share one candidate feature space. Differences between tasks then cannot come from different available features, log transforms or redundancy decisions. It also matches the earlier conference pipeline.
+- **Limitation:** a feature that is redundant globally could still carry information for one minority family. The threshold is kept conservative ($\lvert\rho\rvert \ge 0.999$) for this reason.
+
+> *Wording for the paper:* Feature preprocessing was performed globally within each dataset using the training partition to establish a consistent candidate feature space across classification tasks. Constant and highly redundant features were removed, and logarithmic transformations were determined prior to task construction. Subsequently, task-specific supervised feature selection was performed using an independent feature-selection pool. For each task and input dimensionality, all quantum and matched classical models received identical selected features and training observations.
+
 
 - **Disjoint slices per class**, in the content-defined order of the clean pools:
   - **training split:** validation (500) | selection pool (5,000) | calibration (10,000; benign, binary tasks only) | training candidates (up to 20,000);
@@ -259,7 +290,7 @@ Shorthand: **CIC-6** = Recon, Spoofing, BruteForce, Web, all-attacks, 8-class. *
 | **E5** learning curves | CIC | CIC-6 | F2 | 4 | **25, 50, 100, 400, 800** (200 from E1) | sweep set | 5 | 6 × 6 × 5 × 5 = **900** |
 | **E6** qubits | ToN | ToN-4 | F2 | 2, 6, 8 | 200 | sweep set | 5 | 6 × 4 × 3 × 5 = **360** |
 | **E7** learning curves | ToN | ToN-4 | F2 | 4 | 25, 50, 100, 400, 800 | sweep set | 5 | 6 × 4 × 5 × 5 = **600** |
-| **E8** 34-class (optional) | CIC | C-M34 | F2 | 6 | 200 (fewer if rare) | fidelity/QSVM arms + A12, A15 | 5 | **20** |
+| **E8** 34-class (optional) | CIC | C-M34 (slices: validation 100, selection 500 per label; test ≥ 256) | F2 | 6 | 200 | fidelity/QSVM arms + A12, A15 | 5 | **20** |
 | **E11** KTA | CIC + ToN | C-B4, C-B5, C-B8, T-B10 | F2 | 4 | 200 | KTA encoding × fidelity, QSVM, frozen VQC | 10 | 2 × 4 × 10 = **80** |
 | **E12** budget control | CIC | C-B4, C-B5 | F2 | 4 | 200 | A12 at 900 steps | 10 | **20** |
 | **E13** confirmation | CIC + ToN | C-B4–B7, T-B10 | F2 | 4 | 200 | arms in retained comparisons | 20 new | ≤ 7 × 5 × 20 = **≤ 700** |

@@ -23,6 +23,7 @@ before the experiments run. Background in plain words: **[docs/lesson_01_states_
 | `data/build_tasks_cic.py` | tasks, feature sets F1/F2/F3, disjoint selection pool, calibration and large benign sets |
 | `experiments/run.py` | runs a config (parallel, resumable) |
 | `experiments/configs/` | one JSON file per experiment |
+| `analysis/summarise.py` | tables and pre-specified tests of one experiment |
 | `tests/test_math.py` | checks of the equations used in the paper |
 
 ## Setup
@@ -49,10 +50,10 @@ Download the merged CSV release (63 files) to a folder, e.g. `data/raw/CIC-IoT-2
 ```bash
 python data/prepare_cic_pools.py all --data data/raw/CIC-IoT-2023 --out data/prepared/cic
 python data/build_tasks_cic.py --prepared data/prepared/cic --feature-set F2 F1 F3
-python data/build_tasks_cic.py --prepared data/prepared/cic --feature-set F2 --tasks Labels34
+python data/build_tasks_cic.py --prepared data/prepared/cic --feature-set F2 --tasks Labels34 --n-val 100 --n-sel 500
 ```
 
-`prepare_cic_pools.py` must report 19,852,712 clean rows and 1,152,528 label-conflict rows. The screening tables of
+`prepare_cic_pools.py` must report 19,852,712 clean rows and 1,152,528 label-conflict rows; the global preprocessing must keep 33 features in F1, 31 in F2 and 28 in F3. Labels34 uses smaller validation and selection slices because seven rare labels have too few training rows (see `docs/E0_data_audit.md`). The screening tables of
 `build_tasks_cic.py` (single-feature stumps per task) are written to `data/prepared/cic/reports/`.
 
 ## 3. Experiments
@@ -60,6 +61,13 @@ python data/build_tasks_cic.py --prepared data/prepared/cic --feature-set F2 --t
 ```bash
 python experiments/run.py --config experiments/configs/pilot_timing.json --workers 1   # timing pilot (PROTOCOL 8)
 python experiments/run.py --config experiments/configs/E1_cic_main.json --workers 8    # E1
+```
+
+Then the tables and pre-specified tests (central representation × readout table, comparisons P1–P7 with Holm and
+bootstrap intervals, security metrics, geometry vs performance):
+
+```bash
+python analysis/summarise.py --results results/E1_cic_main
 ```
 
 Results go to `results/<experiment>/`: `metrics.csv` (one row per job × model), `geometry.csv`, `lambda.json`, and per

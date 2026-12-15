@@ -180,7 +180,9 @@ def run_job(task_prefix: str, q: int, n: int, seed: int, arms: list[str], classi
                 m.update(operating_points(sc, st[P["T"]["yt"] == 1], sb))
         else:
             m = multiclass_metrics(P["T"]["yt"], st, K)
-        rows.append({"model": name, "seconds": timing.get(name, onp.nan), **m})
+        sv = fn(pick("X_va_all", "va"))      # validation macro-F1: used ONLY to select the best arm / classical model
+        val_f1 = binary_metrics(yv, sv)["macro_f1"] if K == 2 else multiclass_metrics(yv, sv, K)["macro_f1"]
+        rows.append({"model": name, "seconds": timing.get(name, onp.nan), "val_macro_f1": val_f1, **m})
     for name in skipped:
         rows.append({"model": name, "skipped": "readout needs more qubits or a binary task"})
 
