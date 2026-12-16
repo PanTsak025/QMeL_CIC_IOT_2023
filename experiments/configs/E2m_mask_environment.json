@@ -1,0 +1,52 @@
+{
+  "name": "E2m_mask_environment",
+  "dataset": "CIC-IoT-2023",
+  "tasks": [
+    "Recon_vs_Benign",
+    "Spoofing_vs_Benign",
+    "BruteForce_vs_Benign",
+    "Web_vs_Benign",
+    "AllAttacks_vs_Benign",
+    "Families8"
+  ],
+  "qubits": [
+    4
+  ],
+  "n_train": [
+    200
+  ],
+  "arms": [
+    "A1",
+    "A2",
+    "A3",
+    "A7",
+    "A8",
+    "A9",
+    "A12",
+    "A14"
+  ],
+  "classical": [
+    "LogReg",
+    "RF",
+    "RBF-SVM",
+    "MLP-matched",
+    "RBF-mean",
+    "RF-all"
+  ],
+  "task_dir": "data/prepared/cic/tasks/F2",
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "settings": {
+    "masked_features": [
+      "Time_To_Live",
+      "HTTPS",
+      "IAT"
+    ]
+  },
+  "purpose": "E2 masking: F2's selected features in the same positions, Time_To_Live, HTTPS and IAT replaced by their training median. Isolates their influence (compare with E1)."
+}

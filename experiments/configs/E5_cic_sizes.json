@@ -1,0 +1,52 @@
+{
+  "name": "E5_cic_sizes",
+  "dataset": "CIC-IoT-2023",
+  "task_dir": "data/prepared/cic/tasks/F2",
+  "tasks": [
+    "Recon_vs_Benign",
+    "Spoofing_vs_Benign",
+    "BruteForce_vs_Benign",
+    "Web_vs_Benign",
+    "AllAttacks_vs_Benign",
+    "Families8"
+  ],
+  "qubits": [
+    4
+  ],
+  "n_train": [
+    25,
+    50,
+    100,
+    400,
+    800
+  ],
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "arms": [
+    "A1",
+    "A2",
+    "A3",
+    "A7",
+    "A8",
+    "A9",
+    "A12",
+    "A14"
+  ],
+  "classical": [
+    "LogReg",
+    "RF",
+    "RBF-SVM",
+    "MLP-matched",
+    "RBF-mean",
+    "RF-all"
+  ],
+  "settings": {
+    "qmel_batch": 200
+  },
+  "purpose": "E5: 25-800 training rows per class at 4 qubits, F2, 5 seeds. The 200-row point is E1 (seeds 0-4). QMeL uses 200 rows per class per step when a class has more (400, 800); full batch otherwise, as in E1."
+}

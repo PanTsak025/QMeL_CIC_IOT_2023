@@ -24,6 +24,8 @@ before the experiments run. Background in plain words: **[docs/lesson_01_states_
 | `experiments/run.py` | runs a config (parallel, resumable) |
 | `experiments/configs/` | one JSON file per experiment |
 | `analysis/summarise.py` | tables and pre-specified tests of one experiment |
+| `analysis/sweep.py` | curves and E1's conclusions across qubits or training sizes |
+| `analysis/compare_conditions.py` | compares runs under different feature sets or masking, paired by task and seed |
 | `tests/test_math.py` | checks of the equations used in the paper |
 
 ## Setup
@@ -68,6 +70,25 @@ bootstrap intervals, security metrics, geometry vs performance):
 
 ```bash
 python analysis/summarise.py --results results/E1_cic_main
+```
+
+**E2 (lab artefacts)**: four runs, then one comparison with E1:
+
+```bash
+python experiments/run.py --config experiments/configs/E2_F1_original.json --workers 8
+python experiments/run.py --config experiments/configs/E2_F3_conservative.json --workers 8
+python experiments/run.py --config experiments/configs/E2m_mask_construction.json --workers 8
+python experiments/run.py --config experiments/configs/E2m_mask_environment.json --workers 8
+python analysis/compare_conditions.py --pair results/E2_F1_original results/E1_cic_main "F1 vs F2" --pair results/E2_F3_conservative results/E1_cic_main "F3 vs F2" --pair results/E2m_mask_construction results/E2_F1_original "F1 masked (Number, Tot sum) vs F1" --pair results/E2m_mask_environment results/E1_cic_main "F2 masked (TTL, HTTPS, IAT) vs F2"
+```
+
+**E4 / E5 (scale sweeps)**: qubits 2, 6, 8 and sizes 25–800, with E1 as the anchor point:
+
+```bash
+python experiments/run.py --config experiments/configs/E4_cic_qubits.json --workers 8
+python experiments/run.py --config experiments/configs/E5_cic_sizes.json --workers 8
+python analysis/sweep.py --axis qubits  --runs results/E4_cic_qubits results/E1_cic_main --out results/E4_analysis
+python analysis/sweep.py --axis n_train --runs results/E5_cic_sizes  results/E1_cic_main --out results/E5_analysis
 ```
 
 Results go to `results/<experiment>/`: `metrics.csv` (one row per job × model), `geometry.csv`, `lambda.json`, and per

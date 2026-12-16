@@ -3,7 +3,15 @@ title: "Research protocol v1.0 (frozen for E1, 2026-12-15): Learning Quantum Rep
 subtitle: "Target: International Journal of Information Security (IJIS). Status: FROZEN after the timing pilot; any later change is recorded in Section 0 with its date and reason."
 ---
 
-# 0. Changes in v1.0 (2026-12-15)
+# 0. Amendments after E1 (v1.1, 2026-12-15)
+
+Recorded after E1 and before E2 was run. Neither changes how E1 is analysed.
+
+- **E13 (20-seed confirmation) deferred.** Reason: in E1 the comparisons it would re-test are already consistent across 60 task-seed pairs, with 95% bootstrap intervals excluding zero after Holm correction (e.g. P1 58/60, P2 52/60 and 55/60). Fresh seeds on the same test sets add little; the ToN-IoT replication (E3) is the stronger independent check. E13 can still be run unchanged if needed.
+- **E2 arm set reduced** from the sweep set to the arms that carry E1's conclusions: A1, A2, A3 (fixed encoding, three readouts), A7, A8, A9 (normalised QMeL, three readouts), A12, A14 (end-to-end, VQC and QSVM), plus all classical models. A15 and A16 are dropped: in E1 A15 showed no effect (P5) and A16 answers a different question (P6). The HS-QMeL arms are dropped because the normalised cost is the QMeL variant with an effect in E1. Reason: workload; 4 trainings per job instead of 6.
+- **E2 masking defined as two runs:** F1 with `Number` and `Tot sum` masked (5 seeds, compared with F1), and F2 with `Time_To_Live`, `HTTPS` and `IAT` masked (5 seeds, compared with E1). Masked columns are replaced by their training median, in the same feature positions.
+
+# 0z. Changes in v1.0 (2026-12-15)
 
 - **Frozen after the timing pilot.** No design change. Validation macro-F1 is now recorded for every model, so the best quantum arm and the best classical model (P7) are chosen on validation only. The deprecated `probability` argument of the RBF-SVM was removed (no effect on results).
 - **Measured timings** replace the hypothetical table in Section 8 (single worker, one job = all 20 arms + 6 classical models): Spoofing 4 qubits / 200 rows 179 s; Spoofing 8 qubits / 800 rows 1,933 s; 8-class 4 qubits / 200 rows 274 s; 34-class 6 qubits / 200 rows 2,128 s; the λ selection of A15 adds 84–377 s once per configuration.

@@ -1,0 +1,48 @@
+{
+  "name": "E4_cic_qubits",
+  "dataset": "CIC-IoT-2023",
+  "task_dir": "data/prepared/cic/tasks/F2",
+  "tasks": [
+    "Recon_vs_Benign",
+    "Spoofing_vs_Benign",
+    "BruteForce_vs_Benign",
+    "Web_vs_Benign",
+    "AllAttacks_vs_Benign",
+    "Families8"
+  ],
+  "qubits": [
+    2,
+    6,
+    8
+  ],
+  "n_train": [
+    200
+  ],
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "arms": [
+    "A1",
+    "A2",
+    "A3",
+    "A7",
+    "A8",
+    "A9",
+    "A12",
+    "A14"
+  ],
+  "classical": [
+    "LogReg",
+    "RF",
+    "RBF-SVM",
+    "MLP-matched",
+    "RBF-mean",
+    "RF-all"
+  ],
+  "settings": {},
+  "purpose": "E4: 2, 6 and 8 qubits (= features) at 200 rows per class, F2, 5 seeds. The 4-qubit point is E1 (seeds 0-4)."
+}

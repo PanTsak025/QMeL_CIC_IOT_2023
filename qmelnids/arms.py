@@ -35,7 +35,7 @@ ENCODING_OF = {"A4": "hs", "A5": "hs", "A6": "hs", "A10": "hs", "A7": "normalize
 VQC_ARMS = {"A3", "A6", "A9", "A10", "A11", "A12", "A13", "A14", "A15", "A16", "K3", "A12x900"}
 
 DEFAULTS = {"layers": 2, "var_layers": 2, "init_std": 0.1, "qmel_steps": 300, "qmel_lr": 0.03, "eval_every": 25,
-            "eval_rows": 200, "vqc_steps": 600, "e2e_steps": None, "vqc_batch": 32, "vqc_lr": 0.05, "n_ref": 200,
+            "eval_rows": 200, "qmel_batch": 0, "vqc_steps": 600, "e2e_steps": None, "vqc_batch": 32, "vqc_lr": 0.05, "n_ref": 200,
             "qsvm_C": [0.1, 1, 10, 100], "rbf_gammas": [0.03, 0.1, 0.3, 1, 3], "lambda_grid": [0.1, 0.25, 0.5],
             "geometry_rows": 200, "masked_features": []}
 

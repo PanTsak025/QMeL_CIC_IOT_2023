@@ -1,0 +1,51 @@
+{
+  "name": "E2_F1_original",
+  "dataset": "CIC-IoT-2023",
+  "tasks": [
+    "Recon_vs_Benign",
+    "Spoofing_vs_Benign",
+    "BruteForce_vs_Benign",
+    "Web_vs_Benign",
+    "AllAttacks_vs_Benign",
+    "Families8"
+  ],
+  "qubits": [
+    4
+  ],
+  "n_train": [
+    200
+  ],
+  "arms": [
+    "A1",
+    "A2",
+    "A3",
+    "A7",
+    "A8",
+    "A9",
+    "A12",
+    "A14"
+  ],
+  "classical": [
+    "LogReg",
+    "RF",
+    "RBF-SVM",
+    "MLP-matched",
+    "RBF-mean",
+    "RF-all"
+  ],
+  "task_dir": "data/prepared/cic/tasks/F1",
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "settings": {},
+  "purpose": "E2: feature set F1 (all eligible features, incl. Number and Tot sum). Compared with E1 (F2) by task and seed."
+}

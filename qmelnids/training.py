@@ -1,7 +1,8 @@
 """
 Training of encodings and readouts (PROTOCOL 5.2-5.3, 6).
 
-train_encoding  the encoding alone, on a QMeL / KTA objective (full batch, Adam); the checkpoint with the best
+train_encoding  the encoding alone, on a QMeL / KTA objective (Adam; full batch, or qmel_batch rows per class per
+                step when a class has more rows than that); the checkpoint with the best
                 VALIDATION objective is kept (the angle encoding itself is a candidate).
 train_vqc       a VQC readout (2 StronglyEntanglingLayers) on top of the encoding, Adam on mini-batches; the
                 checkpoint with the best VALIDATION macro-F1 is kept. Modes:
@@ -56,15 +57,20 @@ def train_encoding(cfg: enc.MapConfig, A_tr, y_tr, A_va, y_va, kind: str, s: dic
     tr = _groups(A_tr, y_tr, classes)
     best, best_p = start, p0
 
-    def loss(t, sc):
+    nb = s.get("qmel_batch", 0)
+    batch = nb and any(len(g) > nb for g in tr)      # full batch unless a class has more than qmel_batch rows
+
+    def loss(t, sc, groups):
         prm = {"theta": t, "scale": sc}
-        return objective([f(prm, g) for g in tr], kind)
+        return objective([f(prm, g) for g in groups], kind)
 
     for step in range(1, s["qmel_steps"] + 1):
+        groups = [g[rng.choice(len(g), min(nb, len(g)), replace=False)] for g in tr] if batch else tr
+        loss_ = lambda t, sc: loss(t, sc, groups)
         if enc.n_theta(cfg):
-            theta, scale = opt.step(loss, theta, scale)
+            theta, scale = opt.step(loss_, theta, scale)
         else:
-            scale = opt.step(lambda sc: loss(theta, sc), scale)
+            scale = opt.step(lambda sc: loss_(theta, sc), scale)
         if step % s["eval_every"] == 0 or step == s["qmel_steps"]:
             cur = {"theta": onp.array(theta), "scale": onp.array(scale)}
             v = val_cost(cur)
