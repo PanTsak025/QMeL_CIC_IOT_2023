@@ -1,0 +1,63 @@
+{
+  "name": "E3_ton_main",
+  "dataset": "ToN-IoT",
+  "task_dir": "data/prepared/ton/tasks/F2",
+  "purpose": "PROTOCOL 8.1 E3 (v1.3): ToN-IoT main benchmark, F2 (all 33 inputs, one-hot), 4 qubits, 200 rows per class, 10 seeds; ransomware excluded",
+  "tasks": [
+    "Backdoor_vs_Normal",
+    "DDoS_vs_Normal",
+    "DoS_vs_Normal",
+    "Injection_vs_Normal",
+    "MITM_vs_Normal",
+    "Password_vs_Normal",
+    "Scanning_vs_Normal",
+    "XSS_vs_Normal",
+    "AllAttacks_vs_Normal",
+    "Types9"
+  ],
+  "qubits": [
+    4
+  ],
+  "n_train": [
+    200
+  ],
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "arms": [
+    "A1",
+    "A2",
+    "A3",
+    "A4",
+    "A5",
+    "A6",
+    "A7",
+    "A8",
+    "A9",
+    "A10",
+    "A11",
+    "A12",
+    "A13",
+    "A14",
+    "A15",
+    "A16"
+  ],
+  "classical": [
+    "LogReg",
+    "RF",
+    "RBF-SVM",
+    "MLP-matched",
+    "RBF-mean",
+    "RF-all"
+  ],
+  "settings": {}
+}

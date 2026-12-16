@@ -15,11 +15,19 @@ Outputs (printed and in --out):
 
     python analysis/sweep.py --axis qubits  --runs results/E4_cic_qubits results/E1_cic_main --out results/E4_analysis
     python analysis/sweep.py --axis n_train --runs results/E5_cic_sizes  results/E1_cic_main --out results/E5_analysis
+
+ToN (PROTOCOL v1.4): binary and multiclass tasks analysed separately (--groups split; outputs get a _binary /
+_multiclass suffix); ceiling group from analysis/ceiling.py:
+    python analysis/sweep.py --axis qubits  --runs results/E6_ton_qubits results/E3_ton_main --out results/E6_analysis \
+        --ceiling-json data/prepared/ton/reports/ceiling_F2.json --groups split --sensitivity-exclude DDoS_vs_Normal
+    python analysis/sweep.py --axis n_train --runs results/E7_ton_sizes  results/E3_ton_main --out results/E7_analysis \
+        --ceiling-json data/prepared/ton/reports/ceiling_F2.json --groups split --sensitivity-exclude DDoS_vs_Normal
 """
 from __future__ import annotations
 
 import argparse
 import glob
+import json
 import json
 import os
 
@@ -33,36 +41,8 @@ KEY = [("P1", "A12", "A3"), ("P2", "A9", "A12"), ("P3", "A7", "A1"), ("P3", "A8"
        ("P7", "best quantum", "MLP-matched"), ("P7", "best quantum", "best classical")]
 
 
-def main():
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--axis", choices=["qubits", "n_train"], required=True)
-    ap.add_argument("--runs", nargs="+", required=True, help="the sweep run(s) and the anchor run (E1)")
-    ap.add_argument("--metric", default="macro_f1")
-    ap.add_argument("--out", required=True)
-    a = ap.parse_args()
-    os.makedirs(a.out, exist_ok=True)
-    pd.set_option("display.width", 250); pd.set_option("display.max_rows", 500); pd.set_option("display.max_columns", 40)
-    frames = []
-    for r in a.runs:
-        m = pd.read_csv(os.path.join(r, "metrics.csv"))
-        m["run"] = os.path.basename(r.rstrip("/"))
-        frames.append(m[m["skipped"].isna()] if "skipped" in m else m)
-    sweep = frames[0]
-    M = pd.concat(frames, ignore_index=True)
-    M = M[M.seed.isin(set(sweep.seed)) & ~M.task.isin(CEILING) & M.task.isin(set(sweep.task))]
-    other = "n_train" if a.axis == "qubits" else "qubits"
-    M = M[M[other].isin(set(sweep[other]))]
-    models = set(sweep.model)
-    M = M[M.model.isin(models)]
-    M = M.drop_duplicates(["task", a.axis, "seed", "model"], keep="first")      # sweep run listed first wins
-    extra = []                                                                   # best models chosen on validation
-    for label, pool in (("best quantum", sorted(models - set(CLASSICAL) - {"RF-all"})), ("best classical", CLASSICAL)):
-        S = M[M.model.isin(pool) & M.val_macro_f1.notna()]
-        b = S.loc[S.groupby(["task", a.axis, "seed"]).val_macro_f1.idxmax()].copy()
-        b["model"] = label
-        extra.append(b)
-    M = pd.concat([M] + extra, ignore_index=True)
-
+def analyse(M, a, sfx):
+    """Curves, E1's key comparisons and (sizes) the plateau, for one group of tasks."""
     per_task = M.groupby(["model", a.axis, "task"])[a.metric].mean()
     # each model's curve uses only the tasks it has at EVERY value of the axis (e.g. no VQC readout for 8 classes at
     # 2 qubits), so the points of one curve are always averages over the same tasks
@@ -71,8 +51,8 @@ def main():
     per_task_c = per_task[full]
     curve = per_task_c.groupby(["model", a.axis]).agg(["mean", "std"]).unstack(a.axis).round(3)
     curve[("tasks", "n")] = per_task_c.groupby("model").apply(lambda x: x.index.get_level_values("task").nunique())
-    curve.to_csv(os.path.join(a.out, f"curve_{a.axis}.csv"))
-    per_task.unstack("task").round(3).to_csv(os.path.join(a.out, f"curve_{a.axis}_per_task.csv"))
+    curve.to_csv(os.path.join(a.out, f"curve_{a.axis}{sfx}.csv"))
+    per_task.unstack("task").round(3).to_csv(os.path.join(a.out, f"curve_{a.axis}_per_task{sfx}.csv"))
     print(f"=== test {a.metric} vs {a.axis} (mean over the comparison tasks; std over task means) ===")
     print(pd.concat([curve["mean"], curve["tasks"]], axis=1).to_string())
     print("(n = tasks in the average: a model missing at some value is averaged over the tasks it has everywhere)")
@@ -90,7 +70,7 @@ def main():
                                  "median": round(float(np.median(d)), 4), "wins": f"{(d > 0).sum()}/{len(d)}",
                                  "p": round(float(p), 4)})
     C = pd.DataFrame(rows)
-    C.to_csv(os.path.join(a.out, f"conclusions_{a.axis}.csv"), index=False)
+    C.to_csv(os.path.join(a.out, f"conclusions_{a.axis}{sfx}.csv"), index=False)
     print(f"\n=== E1's key comparisons at every {a.axis} (pairs = tasks x seeds; VQC arms skipped where impossible) ===")
     print(C.pivot_table(index=["id", "comparison"], columns=a.axis, values=["median", "wins"], aggfunc="first").to_string())
 
@@ -100,8 +80,57 @@ def main():
         plat = {m: min(n for n in mean.columns if all(mean.loc[m, k] >= mean.loc[m, top] - 0.02 for k in mean.columns
                                                       if k >= n)) for m in mean.index}
         P = pd.Series(plat, name=f"plateau (within 0.02 of n={top})")
-        P.to_csv(os.path.join(a.out, "plateau_sizes.csv"))
+        P.to_csv(os.path.join(a.out, f"plateau_sizes{sfx}.csv"))
         print("\n=== plateau size per model ===\n" + P.to_string())
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--axis", choices=["qubits", "n_train"], required=True)
+    ap.add_argument("--runs", nargs="+", required=True, help="the sweep run(s) and the anchor run (E1)")
+    ap.add_argument("--metric", default="macro_f1")
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--ceiling-json", help="ceiling group from analysis/ceiling.py (default: the CIC flood tasks)")
+    ap.add_argument("--groups", choices=["pooled", "split"], default="pooled")
+    ap.add_argument("--sensitivity-exclude", nargs="*", default=[])
+    a = ap.parse_args()
+    ceiling = set(json.load(open(a.ceiling_json))["ceiling"]) if a.ceiling_json else CEILING
+    os.makedirs(a.out, exist_ok=True)
+    pd.set_option("display.width", 250); pd.set_option("display.max_rows", 500); pd.set_option("display.max_columns", 40)
+    frames = []
+    for r in a.runs:
+        m = pd.read_csv(os.path.join(r, "metrics.csv"))
+        m["run"] = os.path.basename(r.rstrip("/"))
+        frames.append(m[m["skipped"].isna()] if "skipped" in m else m)
+    sweep = frames[0]
+    M = pd.concat(frames, ignore_index=True)
+    M = M[M.seed.isin(set(sweep.seed)) & ~M.task.isin(ceiling) & M.task.isin(set(sweep.task))]
+    other = "n_train" if a.axis == "qubits" else "qubits"
+    M = M[M[other].isin(set(sweep[other]))]
+    models = set(sweep.model)
+    M = M[M.model.isin(models)]
+    M = M.drop_duplicates(["task", a.axis, "seed", "model"], keep="first")      # sweep run listed first wins
+    extra = []                                                                   # best models chosen on validation
+    for label, pool in (("best quantum", sorted(models - set(CLASSICAL) - {"RF-all"})), ("best classical", CLASSICAL)):
+        S = M[M.model.isin(pool) & M.val_macro_f1.notna()]
+        b = S.loc[S.groupby(["task", a.axis, "seed"]).val_macro_f1.idxmax()].copy()
+        b["model"] = label
+        extra.append(b)
+    M = pd.concat([M] + extra, ignore_index=True)
+
+    binary = set(M.loc[M["DR@1%FPR"].notna(), "task"]) if "DR@1%FPR" in M else set()
+    if a.groups == "split":
+        groups = {"binary": sorted(t for t in set(M.task) if t in binary),
+                  "multiclass": sorted(t for t in set(M.task) if t not in binary)}
+        for t in a.sensitivity_exclude:
+            groups[f"binary_without_{t}"] = [x for x in groups["binary"] if x != t]
+        groups = {g: v for g, v in groups.items() if v}
+    else:
+        groups = {"": sorted(set(M.task))}
+    for g, tasks in groups.items():
+        if g:
+            print(f"\n################ group: {g} {tasks} ################")
+        analyse(M[M.task.isin(tasks)], a, f"_{g}" if g else "")
 
     times = []
     for r in a.runs:

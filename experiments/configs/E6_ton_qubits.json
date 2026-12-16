@@ -1,0 +1,46 @@
+{
+  "name": "E6_ton_qubits",
+  "dataset": "ToN-IoT",
+  "task_dir": "data/prepared/ton/tasks/F2",
+  "tasks": [
+    "DDoS_vs_Normal",
+    "XSS_vs_Normal",
+    "Password_vs_Normal",
+    "Types9"
+  ],
+  "qubits": [
+    2,
+    6,
+    8
+  ],
+  "n_train": [
+    200
+  ],
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "arms": [
+    "A1",
+    "A2",
+    "A3",
+    "A7",
+    "A8",
+    "A9",
+    "A12",
+    "A14"
+  ],
+  "classical": [
+    "LogReg",
+    "RF",
+    "RBF-SVM",
+    "MLP-matched",
+    "RBF-mean",
+    "RF-all"
+  ],
+  "settings": {},
+  "purpose": "E6 (v1.4): ToN-4 (DDoS, XSS, Password, Types9), 2/6/8 qubits, 200 rows per class, F2, 5 seeds, E2 arm set as in E4. The 4-qubit point is E3 (seeds 0-4)."
+}

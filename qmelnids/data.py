@@ -46,6 +46,9 @@ def training_rows(yc, n: int, seed: int) -> onp.ndarray:
     label down, which for binary tasks is the order of the Study 1 pilot (attack first, then benign)."""
     rng = onp.random.default_rng(seed)
     classes = sorted(set(int(c) for c in yc), reverse=True)
+    short = {c: int((yc == c).sum()) for c in classes if (yc == c).sum() < n}
+    if short:   # never oversample and never train on fewer rows than requested (PROTOCOL 0, v1.3)
+        raise ValueError(f"{n} training rows per class requested, but class(es) have only {short} candidates")
     return onp.concatenate([rng.permutation(onp.flatnonzero(yc == c))[:n] for c in classes])
 
 
