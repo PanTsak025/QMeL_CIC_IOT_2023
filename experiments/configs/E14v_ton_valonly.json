@@ -1,0 +1,44 @@
+{
+  "name": "E14v_ton_valonly",
+  "dataset": "ToN-IoT",
+  "task_dir": "data/prepared/ton/tasks/F2",
+  "purpose": "E14 intermediate control (v1.6): validation interleaving ONLY (training rows as in the original run). Separates the effect of the validation correction from the training-composition correction on the arms whose QMeL checkpoint selection uses the validation subset (A4-A11). Non-QMeL arms are provably unaffected by validation order (tests/test_sampling.py). A1 and A2 do not use validation order (no QMeL encoding, QSVM C chosen on the full validation set): they must reproduce the original run exactly (real-data determinism and order-invariance check).",
+  "tasks": [
+    "AllAttacks_vs_Normal"
+  ],
+  "qubits": [
+    4
+  ],
+  "n_train": [
+    200
+  ],
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "arms": [
+    "A1",
+    "A2",
+    "A4",
+    "A5",
+    "A6",
+    "A7",
+    "A8",
+    "A9",
+    "A10",
+    "A11"
+  ],
+  "classical": [],
+  "settings": {
+    "val_order": "family_interleave",
+    "train_stratify": false
+  }
+}

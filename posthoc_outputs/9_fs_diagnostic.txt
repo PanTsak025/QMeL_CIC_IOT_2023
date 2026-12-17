@@ -1,0 +1,25 @@
+                task  rebuild_reproduces_stored_top12  top4_same_set  top4_shared  top8_shared
+AllAttacks_vs_Normal                             True           True            4            8
+  Backdoor_vs_Normal                             True           True            4            8
+      DDoS_vs_Normal                             True           True            4            8
+       DoS_vs_Normal                             True           True            4            8
+ Injection_vs_Normal                             True           True            4            8
+      MITM_vs_Normal                             True           True            4            7
+  Password_vs_Normal                             True           True            4            8
+  Scanning_vs_Normal                             True           True            4            7
+              Types9                             True           True            4            8
+       XSS_vs_Normal                             True           True            4            8
+
+                task                             top4_continuous (as used)                                 top4_one-hot_discrete
+AllAttacks_vs_Normal      src_ip_bytes, dst_ip_bytes, src_bytes, dst_bytes      src_ip_bytes, dst_ip_bytes, src_bytes, dst_bytes
+  Backdoor_vs_Normal src_ip_bytes, dst_ip_bytes, conn_state=REJ, src_bytes src_ip_bytes, dst_ip_bytes, conn_state=REJ, src_bytes
+      DDoS_vs_Normal        dst_ip_bytes, src_ip_bytes, duration, dst_pkts        dst_ip_bytes, src_ip_bytes, duration, dst_pkts
+       DoS_vs_Normal      src_ip_bytes, dst_ip_bytes, src_bytes, dst_bytes      src_ip_bytes, dst_ip_bytes, src_bytes, dst_bytes
+ Injection_vs_Normal      dst_ip_bytes, dst_bytes, src_bytes, src_ip_bytes      dst_ip_bytes, dst_bytes, src_bytes, src_ip_bytes
+      MITM_vs_Normal       src_ip_bytes, src_bytes, dst_ip_bytes, dst_pkts       src_ip_bytes, src_bytes, dst_ip_bytes, dst_pkts
+  Password_vs_Normal       src_ip_bytes, dst_ip_bytes, src_bytes, src_pkts       src_ip_bytes, dst_ip_bytes, src_bytes, src_pkts
+  Scanning_vs_Normal src_ip_bytes, dst_ip_bytes, src_bytes, conn_state=REJ src_ip_bytes, dst_ip_bytes, src_bytes, conn_state=REJ
+              Types9      src_ip_bytes, dst_ip_bytes, dst_bytes, src_bytes      src_ip_bytes, dst_ip_bytes, dst_bytes, src_bytes
+       XSS_vs_Normal       dst_ip_bytes, src_bytes, src_ip_bytes, dst_pkts       dst_ip_bytes, src_bytes, src_ip_bytes, dst_pkts
+
+saved results/audit/feature_selection_discrete_diagnostic.csv

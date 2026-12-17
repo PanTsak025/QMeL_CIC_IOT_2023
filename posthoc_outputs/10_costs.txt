@@ -1,0 +1,32 @@
+median wall-clock seconds per job (count = jobs):
+                                                median  count
+run            arm                                           
+E12_ton_budget A12x900                            33.5    100
+E1_cic_main    A10                                33.1     90
+               A11                                33.6     90
+               A12                                18.3     90
+               A15                                40.5     90
+               A16                                12.6     90
+               A2 (QSVM fit)                       0.1     90
+               A3                                 11.6     90
+               A6                                 27.0     90
+               A8 (QSVM fit)                       0.1     90
+               A9                                 26.9     90
+               QMeL HS (encoding only)            15.2     90
+               QMeL normalised (encoding only)    15.1     90
+E3_ton_main    A10                                49.9    100
+               A11                                48.2    100
+               A12                                22.0    100
+               A15                                49.2    100
+               A16                                15.9    100
+               A2 (QSVM fit)                       0.1    100
+               A3                                 14.1    100
+               A6                                 42.0    100
+               A8 (QSVM fit)                       0.1    100
+               A9                                 40.5    100
+               QMeL HS (encoding only)            27.8    100
+               QMeL normalised (encoding only)    26.3    100
+
+A11 / A12x900 time ratio over 100 jobs: median 1.36 (IQR 1.23-1.53)
+
+saved results/audit/costs_per_job.csv and costs_summary.csv

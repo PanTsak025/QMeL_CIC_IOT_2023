@@ -53,11 +53,13 @@ Without DDoS (ToN, 8 tasks) no conclusion changes; the largest change is fidelit
 1. **Pooled correlations overstate the link.** For D_HS the pooled level correlation (0.73–0.79) becomes zero or
    negative within tasks. Easy tasks have both large separation and high F1, so the pooled correlation reflects task
    difficulty, not the representation.
-2. **For the fidelity classifier, separation explains the gain within tasks, on both datasets.**
+2. **For the fidelity classifier, separation is associated with the gain within tasks, on both datasets**
+   **[wording corrected v1.6: association, not causation].**
    - Representations with larger trace distance and lower normalised overlap than the fixed encoding give larger F1
      gains: 5/5 CIC and 9/9 ToN tasks, and the multiclass tasks too.
-   - This is the readout whose decision is the overlap itself. The trace distance bounds optimal state
-     discrimination, so it is the theoretically expected predictor.
+   - This is the readout whose decision is the overlap itself, so an association is plausible. The trace distance
+     bounds the optimal discrimination of the two class states, which motivates it as a predictor; this does not make
+     the observed association causal.
 3. **Tightening the classes does not help.** Higher purity goes with lower F1 for the fidelity classifier and the QSVM
    on both datasets.
    - D_HS = Tr ρ² + Tr σ² − 2 Tr ρσ rewards purity. That is why its *unnormalised* growth predicts nothing (fidelity)
@@ -82,8 +84,10 @@ Without DDoS (ToN, 8 tasks) no conclusion changes; the largest change is fidelit
 
 The task level uses one mean per task, the number of tasks favouring the first arm, an exact Wilcoxon test over tasks
 with Holm, and a bootstrap over tasks. The smallest possible task-level p is 0.0625 with 5 tasks (CIC binary) and
-0.0039 with 9 (ToN binary). After Holm over 15–18 comparisons, no task-level result can reach 0.05 on CIC, and one
-needs all 9 tasks plus a margin on ToN. **Agreement across tasks and the task-level interval are therefore the
+0.0039 with 9 (ToN binary). After Holm over 15–18 comparisons, **no task-level result can reach 0.05 on either dataset**
+(ToN: 15 × 0.0039 = 0.059; 18 × 0.0039 = 0.070). **[corrected v1.6;** the earlier text said "one needs all 9 tasks plus
+a margin on ToN", which was wrong**]**. In the 9-row interaction table the floor is 0.035, so interaction contrasts
+can reach 0.05. **Agreement across tasks and the task-level interval are therefore the
 informative quantities.**
 
 | Comparison | CIC binary: seed-level wins | tasks agreeing | task-level 95% CI | ToN binary: seed-level wins | tasks | task-level 95% CI |

@@ -1,9 +1,212 @@
 ---
-title: "Research protocol v1.5 (v1.0 frozen for E1 on 2026-12-15; amendments in Section 0): Learning Quantum Representations for Network Intrusion Detection"
+title: "Research protocol v1.6 (v1.0 frozen for E1 on 2026-12-15; amendments in Section 0): Learning Quantum Representations for Network Intrusion Detection"
 subtitle: "Target: International Journal of Information Security (IJIS). Status: FROZEN after the timing pilot; any later change is recorded in Section 0 with its date and reason."
 ---
 
-# 0. Post-hoc analyses and extension (v1.5, 2026-12-16)
+# 0. Methodological corrections and final experiments (v1.6, 2026-12-17)
+
+Written after an independent methodological review and before any corrected or new result was produced. The
+verification of every issue is in `docs/METHODOLOGICAL_REVIEW.md`. **All E1–E12 outputs are preserved unchanged.**
+Corrected and new experiments write to new result folders with new, versioned configurations. Labels used below:
+**[C]** methodological correction, **[S]** sensitivity analysis, **[N]** new post-hoc experiment, **[D]** documentation.
+
+## 0.1 [C] E14 — pooled tasks: validation subset and training composition
+
+- **Issue (confirmed).** In the pooled `AllAttacks` tasks:
+  - QMeL checkpoint selection and the geometry measurements used the first 200 validation rows of each class. The
+    attack class was stored in family blocks, so those 200 rows covered 3 CIC families or 4 ToN types.
+  - The pooled ToN training subset under-represented backdoor and MITM, in proportion to their candidates
+    (218 and 102 of 15,320). CIC candidates are balanced (2,858 per family), so only random variation applies there.
+  - Every other task (single-family binary tasks, Families8, Types9) is not affected.
+- **Corrections** (settings; the defaults reproduce E1–E12 exactly, as tested):
+  - `val_order = "family_interleave"`: inside a multi-family class, validation rows alternate families
+    round-robin. The first 200 rows contain every family (ToN 25 each; CIC 28–29). Single-family classes keep their
+    order. The full validation set, used by the VQC, the QSVM and the classical models, is unchanged as a set.
+  - `train_stratify = true`: a multi-family class draws ⌊n/k⌋ training rows per family, and the n mod k remainder
+    goes to families rotated by seed. It reuses the original seeded permutation, so benign rows are identical to
+    the original runs and sizes stay nested. An infeasible allocation stops the run; there is no oversampling.
+- **Unchanged:** task files, test sets, selection pools, feature rankings, validation sets (as sets), seeds, arms,
+  optimisation settings, hyper-parameter grids and selection rules.
+- **Runs:**
+  - `E14_cic_allattacks`, `E14_ton_allattacks`: all 16 arms and 6 classical models, 10 seeds. ToN also includes the
+    corrected E12 control, A12x900.
+  - `E14v_*_valonly`: validation correction only, for A4–A11, plus A1 and A2. A1 and A2 must reproduce E1/E3
+    exactly: a determinism and order-invariance check. This run separates the two corrections.
+  - `E14s_*`: the CIC pooled task of E2, E2m, E4 and E5, with both corrections. These runs are needed to keep those
+    comparisons internally consistent.
+- **Reporting.**
+  - Original vs corrected, for the pooled task: family compositions, macro-F1, security metrics, geometry.
+  - For the corrected benchmark: P1–P7 and the interactions, computed on merged results (original rows with the
+    pooled task replaced; `analysis/e14_compare.py`).
+  - A sensitivity analysis excluding the pooled task entirely.
+  - The original results stay in the record as a documented sensitivity analysis. The corrected values are the
+    reference for the pooled task from v1.6 on.
+
+## 0.2 [N] E15 — extended low-false-alarm evaluation (no training)
+
+- **Inputs.** Saved scores only: `test:<model>` and `big:<model>`.
+  - E1 and E3 for every binary task except the pooled ones; E14 for the pooled tasks. The original pooled scores are
+    reported as a sensitivity analysis.
+  - Before any analysis, the macro-F1 recomputed from the saved scores must equal `metrics.csv`, which checks row
+    alignment and score orientation.
+- **Task groups, analysed separately:** CIC ceiling (DDoS, DoS, Mirai); CIC non-ceiling families (Recon, Spoofing,
+  BruteForce, Web); ToN individual types (8); CIC pooled; ToN pooled. No multiclass task.
+- **Benign calibration and evaluation.**
+  - The 50,000-row large benign test set of each task is split by position into calibration (even) and evaluation
+    (odd) halves of 25,000 rows.
+  - The same rows are used for every model and seed, and within a dataset they are the same records for every task.
+  - The test attacks never set a threshold.
+- **Operational threshold (conservative).**
+  - For a target FPR f, the threshold t is the smallest calibration score such that at most ⌊f · n_cal⌋ calibration
+    scores are greater than t. A row is an alarm if its score is greater than t; ties at t are not alarms.
+  - Reported per model, task, seed and f:
+    - the achieved FPR on the evaluation half (6 decimals) and the false-positive count;
+    - the true positives, recall and false-negative rate on the test attacks;
+    - the numbers of benign and attack rows;
+    - the number of distinct scores, and of calibration and evaluation scores tied at t.
+- **Threshold-free and retrospective measures** (kept separate from the operational ones):
+  - standardised partial ROC-AUC for FPR ≤ 1% (McClish), test attacks vs the evaluation half;
+  - full ROC-AUC (supplementary);
+  - matched-FPR recall: the highest recall on the evaluation half with FPR ≤ f, from the empirical ROC step function
+    with no interpolation. It is labelled retrospective.
+- **Targets:** 0.1%, 0.5%, 1%.
+- **Uncertainty.** 2,000 bootstrap replicates (500 for partial AUC).
+  - Each replicate resamples the test attacks, the calibration half and the evaluation half with the same indices
+    for every model and seed, and recalibrates every threshold.
+  - Seeds are averaged inside a replicate, because seeds share the test rows.
+  - Benign indices are shared across the tasks of a dataset (same records).
+  - Intervals are percentile 95%. Paired differences are computed inside each replicate.
+- **Primary comparisons** (pre-specified):
+
+  | Id | Comparison |
+  |---|---|
+  | L1 | A7 − A1 |
+  | L2 | A7 − A4 |
+  | L3 | A7 − RBF-mean |
+  | L4 | A7 − RF |
+  | L5 | A7 − RF-all |
+  | L6 | A8 − A2 |
+  | L7 | A12 − A3 |
+  | L8 | A11 − A12 |
+
+  - **Primary endpoint:** standardised partial AUC (FPR ≤ 1%). **Secondary endpoints:** recall at 0.1%, 0.5% and
+    1% FPR.
+  - **Inference:** bootstrap p = 2·min(P(Δ ≤ 0), P(Δ ≥ 0)), with Holm over the 8 comparisons within each task group,
+    for the primary endpoint only.
+  - Directional consistency (tasks and seeds with Δ > 0) and effect sizes are always reported.
+  - Every other comparison, and every model beyond those 12, is exploratory and in the supplementary outputs.
+- **Family-specific recall from the pooled detectors** (E14 corrected; original as sensitivity).
+  - One threshold per model, seed and target FPR, from the calibration half. No per-family thresholds and no
+    per-family training.
+  - Per family: recall and the number of missed rows. Summaries: macro-average recall over families, minimum
+    family recall, and the share of detected rows that come from the volumetric families (CIC DDoS/DoS/Mirai;
+    ToN DDoS/DoS/scanning).
+  - Paired differences: A7 against A1, A4, RBF-mean, RF and RF-all, and A8 − A2.
+- **Previously unmatched input representations.** Test rows are grouped by their angle-encoded vector against the
+  seed's training subset:
+  - **unmatched**;
+  - **matched, same class**;
+  - **matched, contradictory class**.
+
+  Recall is reported per group with the group sizes, and the groups must sum to the evaluated population. The terms
+  "zero-day", "unseen family" and "unknown attack" are not used.
+- **Prevalence sensitivity** (labelled as a calculation, not a measurement): precision = TPR·π / (TPR·π + FPR·(1−π)),
+  using the achieved FPR, for π = 0.1%, 1%, 5%.
+
+## 0.3 [N] E16 — temporal robustness (ToN-IoT only; gated by a feasibility audit)
+
+- **Feasibility audit first** (`analysis/temporal_audit.py`, data only, no model). For every ToN type, from the raw
+  timestamped files and the clean pools, it reports:
+  - first and last timestamp, capture days and file composition;
+  - records per chronological partition;
+  - normal records inside each attack's time window;
+  - how first-occurrence deduplication moves repeated records to their earliest time.
+- **Design rules fixed now:**
+  - **No global chronological split.** The attack types occupy disjoint time windows, so a global split would remove
+    whole classes from training or test.
+  - **Within-type chronological holdout:** earliest 60% train (selection pool and candidates), next 20% validation,
+    latest 20% test. A gap of 1% of the type's records is discarded at each boundary.
+  - **Benign rows** come from the same time window as the attack type (contemporaneous) when the counts allow;
+    otherwise from the normal traffic's own chronological split, flagged as non-contemporaneous.
+  - **Deduplication.** Records are deduplicated within the eligible population by keeping the **earliest**
+    occurrence. A record repeated across time is therefore only in its earliest partition. The audit reports how
+    many later repeats are removed this way. Conflicting records are removed as in E0, a global step that is stated
+    as a limitation.
+- **Eligibility** (decided from the audit counts, before any model). A type is eligible if:
+  - each class has at least 500 training records (candidates and selection pool);
+  - each class has at least 100 validation records and at least 200 test records;
+  - the benign test period has at least 2,000 records, so recall at 1% FPR can be calibrated.
+
+  Lower targets (0.5%, 0.1%) are used only where the benign evaluation half has at least 10/f records. At most 4
+  types are selected, by the most distinct records. The pooled task is included only if all its types are eligible.
+- **If no type is eligible,** or the audit shows that the partitions do not differ in time in a meaningful way, E16
+  stops and the limitation is documented. No random split is ever described as temporal.
+- **Models and settings:**
+  - Models: A1, A7, A2, A8, A3, A12, A11, RBF-mean, RBF-SVM, RF.
+  - 4 qubits, 4 features, 200 rows per class, 5 seeds; E3's circuit, optimisation, grids and selection rules.
+  - All preprocessing is refitted on the training partition only: constant and redundant columns, one-hot
+    vocabulary, log1p, feature ranking, scaling. Timestamps, IPs, ports and identifiers are never inputs.
+- **Matched reference.** A random split of the same eligible records, with the same partition sizes, by content hash.
+- **Reported:**
+  - macro-F1, recall, FPR, ROC-AUC, and low-FPR recall where supported;
+  - absolute and relative change from the random reference, and changes in model ranking;
+  - A7 − A1, A8 − A2, A12 − A3, A11 − A12, and quantum vs classical;
+  - the share of previously unmatched test vectors;
+  - distribution shift between training and test: Kolmogorov–Smirnov statistic per numeric input, total variation
+    distance per categorical input, for both splits.
+- **Wording.** Descriptive only. No claim of deployment generalisation, cross-dataset transfer or zero-day detection.
+
+## 0.4 [D] Corrections to wording and documentation (no rerun)
+
+- **Task-level statistics.** The smallest exact two-sided Wilcoxon p is 2/2ⁿ (5 tasks 0.0625; 9 tasks 0.0039). After
+  Holm over 15 or 18 comparisons no task-level result can fall below 0.05; in the 9-row interaction table it can
+  (0.035).
+  - The statement in the v1.5 report that ToN "needs all 9 tasks plus a margin" is corrected to "cannot".
+  - Task-level results are complementary evidence with effect sizes and directional consistency.
+  - Tasks share the benign rows and the pooled task's attack rows, so they are not independent.
+  - No equivalence is claimed from a non-significant result. Hypothesis families are not redefined after the fact.
+- **Mathematics.** L_HS = 1 − D_HS/2, L_norm = C/√(AB), yᵀKy = m²·D_HS for balanced classes; KTA additionally
+  divides by ‖K‖_F. HS-QMeL and KTA are different objectives.
+  - Normalised QMeL minimises the relative class overlap. It can do so by raising purities as well as by lowering C.
+  - Geometry results are associations, not causal effects. No statement that the VQC "prefers" tighter or looser
+    classes.
+- **Parameter matching** (4 qubits). The encoding has 26 parameters, the VQC readout 24, and the binary end-to-end
+  model 51 with its bias. The matched MLP has 49 parameters (binary, 8 hidden units), 47 (8 classes, 3 units) and
+  51 (9 classes, 3 units). It is "approximately parameter-matched"; the "26 parameters" statements are corrected.
+- **Feature selection.** The procedure is mutual-information ranking with a Spearman |ρ| ≥ 0.95 redundancy filter,
+  not textbook mRMR. ToN one-hot columns were treated as continuous by the MI estimator. Diagnostic:
+  `analysis/fs_discrete_diagnostic.py` (no rerun unless the top-4 features change materially for the claims).
+- **Learning curves.** The training size is the number of rows that fit the representation and the classifier. The
+  pipeline also uses labelled selection and validation slices. Three caveats:
+  - the fidelity readout stores at most 200 states per class;
+  - QMeL uses 200 rows per class per step above 200 rows;
+  - RBF-mean stores all training rows, and the VQC trains for a fixed 600 steps of 32 rows (more passes over the
+    data at small sizes).
+  
+  Plateaus are not attributed to capacity alone.
+- **Qubits.** E4 and E6 are joint feature–qubit scaling.
+- **Budget.** E12 matches optimisation steps, not compute; measured costs come from `analysis/costs.py`. No
+  computational advantage is claimed.
+- **Cleaning.** Removing conflicting records changes the evaluated population; per-label retained fractions are
+  reported in E0. Six distinctions are kept:
+  1. full-representation duplicates;
+  2. repeated reduced vectors;
+  3. previously unmatched reduced representations;
+  4. unknown attack families;
+  5. temporal generalisation;
+  6. cross-dataset transfer.
+
+  The two datasets form an independent within-dataset replication.
+
+## 0.5 Final status of the planned experiments
+
+| Experiment | Status |
+|---|---|
+| E0–E7, E9, E10, E12 | completed. Retained; pooled-task rows superseded by E14, originals kept as a sensitivity analysis |
+| E8 (34-class), E11 (KTA training), E13 (20 fresh seeds) | **not run for this manuscript** (out of scope). KTA is removed from RQ2 as a training objective; the yᵀKy = m²·D_HS relation and the KTA geometry measurements are kept |
+| E14, E15, E16 | v1.6 (above); E16 subject to its feasibility audit |
+
+# 0a. Post-hoc analyses and extension (v1.5, 2026-12-16)
 
 Added after E1–E7, in response to a review of the results. **Everything here is labelled post-hoc in the paper.** The
 registered analyses stay unchanged and are reported first.
@@ -42,7 +245,7 @@ registered analyses stay unchanged and are reported first.
   KTA is removed from RQ2 as a training objective; the exact relation yᵀKy = m²·D_HS and the KTA geometry measurements
   are kept.
 
-# 0a. Ceiling rule, ToN-4 and analysis groups (v1.4, 2026-12-16)
+# 0b. Ceiling rule, ToN-4 and analysis groups (v1.4, 2026-12-16)
 
 Frozen after the ToN screening and **before any E3 result was inspected**. No CIC run or CIC result changes.
 
@@ -84,7 +287,7 @@ Frozen after the ToN screening and **before any E3 result was inspected**. No CI
     contradicted test rows, rebuilt from the saved test scores (checked against `metrics.csv`). It also gives the
     quantum–classical gap on new vs repeated rows. This is descriptive and changes no result.
 
-# 0b. Amendments for ToN-IoT (v1.3, 2026-12-16)
+# 0c. Amendments for ToN-IoT (v1.3, 2026-12-16)
 
 Decided after the ToN-IoT inventory and cleaning (`docs/E0_ton_inventory.md`) and before any ToN task was built or any
 ToN model trained. No CIC-IoT-2023 decision changes.
@@ -123,7 +326,7 @@ ToN model trained. No CIC-IoT-2023 decision changes.
   label, with a label × label matrix. The record representation is verified: column roles, hash = exact equality (checked
   with an independent second hash), effect of canonicalisation, and the pools against the deduplication.
 
-# 0c. Amendments after E2 (v1.2, 2026-12-15)
+# 0d. Amendments after E2 (v1.2, 2026-12-15)
 
 Recorded before E4/E5 were run.
 
@@ -132,7 +335,7 @@ Recorded before E4/E5 were run.
 - **QMeL mini-batches above 200 rows per class:** for 400 and 800 rows per class, each QMeL step uses 200 random rows per class (same 300 steps). Reason: full-batch QMeL on 8 classes × 800 rows compares 6,400 states with each other at every step (several GB). Up to 200 rows per class it stays full batch, as in E1; the pilot reproduction is unchanged.
 - **Curves** average each model over the tasks it has at every point (the VQC readout cannot do 8 classes with 2 qubits, so its 2-qubit point excludes the 8-class task).
 
-# 0d. Amendments after E1 (v1.1, 2026-12-15)
+# 0e. Amendments after E1 (v1.1, 2026-12-15)
 
 Recorded after E1 and before E2 was run. Neither changes how E1 is analysed.
 
@@ -140,19 +343,19 @@ Recorded after E1 and before E2 was run. Neither changes how E1 is analysed.
 - **E2 arm set reduced** from the sweep set to the arms that carry E1's conclusions: A1, A2, A3 (fixed encoding, three readouts), A7, A8, A9 (normalised QMeL, three readouts), A12, A14 (end-to-end, VQC and QSVM), plus all classical models. A15 and A16 are dropped: in E1 A15 showed no effect (P5) and A16 answers a different question (P6). The HS-QMeL arms are dropped because the normalised cost is the QMeL variant with an effect in E1. Reason: workload; 4 trainings per job instead of 6.
 - **E2 masking defined as two runs:** F1 with `Number` and `Tot sum` masked (5 seeds, compared with F1), and F2 with `Time_To_Live`, `HTTPS` and `IAT` masked (5 seeds, compared with E1). Masked columns are replaced by their training median, in the same feature positions.
 
-# 0e. Changes in v1.0 (2026-12-15)
+# 0f. Changes in v1.0 (2026-12-15)
 
 - **Frozen after the timing pilot.** No design change. Validation macro-F1 is now recorded for every model, so the best quantum arm and the best classical model (P7) are chosen on validation only. The deprecated `probability` argument of the RBF-SVM was removed (no effect on results).
 - **Measured timings** replace the hypothetical table in Section 8 (single worker, one job = all 20 arms + 6 classical models): Spoofing 4 qubits / 200 rows 179 s; Spoofing 8 qubits / 800 rows 1,933 s; 8-class 4 qubits / 200 rows 274 s; 34-class 6 qubits / 200 rows 2,128 s; the λ selection of A15 adds 84–377 s once per configuration.
 - **E1 estimate:** 90 jobs at about 140 s (binary) and 220 s (8-class) = about 3.7 h of compute, about 1 h with 8 workers.
 
-# 0f. Changes in v0.5
+# 0g. Changes in v0.5
 
 - **E0 (CIC) done:** cleaning counts, global preprocessing and screening are recorded in `docs/E0_data_audit.md`. Consequences: the flood tasks stay a ceiling group; no environment-sensitive feature is removed by rule; C-M34 needs smaller slices.
 
 - **Preprocessing split into three levels** (Section 4.4): **global** (cleaning, constant and redundant columns, log1p; identical for every task, as in the earlier conference pipeline), **per task** (mRMR ranking on the selection pool), **per training subset** (angle scaling). v0.4 decided the column cleaning per task.
 
-# 0g. Changes in v0.4 (alignment with the implementation)
+# 0h. Changes in v0.4 (alignment with the implementation)
 
 - **Construction-dependent features:** `Number` and `Tot sum` only. The 39-feature release has no `Weight` column.
 - **$\lambda$ for A15:** chosen per configuration (task, qubits, training size) on seed 0; ties go to the smallest $\lambda$ (closest to plain end-to-end training).
@@ -161,7 +364,7 @@ Recorded after E1 and before E2 was run. Neither changes how E1 is analysed.
 - **Slice sizes per class** (Section 4.4) fixed as implemented.
 - **Reproduction check passed:** the new code reproduces 36/36 per-seed values of the Study 1 sweep (Spoofing, 2 qubits, 10 rows, seeds 0–8: fixed VQC, QMeL + frozen VQC, end-to-end, QMeL + fidelity).
 
-# 0h. Changes from v0.2
+# 0i. Changes from v0.2
 
 - **Four research questions** instead of five.
 - **Kernel–target alignment (KTA)** added as a third, supplementary training objective. The QMeL ↔ KTA relation is stated exactly (Section 5.2).

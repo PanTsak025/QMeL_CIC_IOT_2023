@@ -1,0 +1,96 @@
+ceiling (excluded): ['DDoS_vs_Benign', 'DoS_vs_Benign', 'Mirai_vs_Benign']; groups: {'binary': ['AllAttacks_vs_Benign', 'BruteForce_vs_Benign', 'Recon_vs_Benign', 'Spoofing_vs_Benign', 'Web_vs_Benign'], 'multiclass': ['Families8'], 'binary_without_AllAttacks_vs_Benign': ['BruteForce_vs_Benign', 'Recon_vs_Benign', 'Spoofing_vs_Benign', 'Web_vs_Benign']}
+
+=== [binary] ['AllAttacks_vs_Benign', 'BruteForce_vs_Benign', 'Recon_vs_Benign', 'Spoofing_vs_Benign', 'Web_vs_Benign']
+    comparisons: seed level (registered) | task level (added) ===
+id                    comparison  pairs  median  wins  p_seed_holm  tasks  task_mean tasks_pos  CI_task_low  CI_task_high  p_task  p_task_holm
+P1                      A12 - A3     50  0.0356 48/50       0.0000      5     0.0346       5/5       0.0264        0.0416  0.0625       0.9375
+P2                      A6 - A12     50 -0.0221 10/50       0.0006      5    -0.0145       1/5      -0.0255       -0.0017  0.1875       1.0000
+P2                      A9 - A12     50 -0.0321  5/50       0.0000      5    -0.0392       0/5      -0.0578       -0.0206  0.0625       0.9375
+P3                       A4 - A1     50 -0.0019 22/50       1.0000      5     0.0058       2/5      -0.0139        0.0352  0.8125       1.0000
+P3                       A7 - A1     50  0.0082 38/50       0.0000      5     0.0199       4/5       0.0027        0.0492  0.1250       1.0000
+P3                      A13 - A1     50  0.0008 27/50       0.7828      5     0.0046       3/5      -0.0015        0.0130  0.4375       1.0000
+P3                       A5 - A2     50 -0.0304  1/50       0.0000      5    -0.0326       0/5      -0.0396       -0.0247  0.0625       0.9375
+P3                       A8 - A2     50 -0.0097  8/50       0.0000      5    -0.0140       0/5      -0.0219       -0.0085  0.0625       0.9375
+P3                      A14 - A2     50  0.0006 28/50       1.0000      5     0.0004       3/5      -0.0040        0.0051  1.0000       1.0000
+P4                     A10 - A12     50  0.0013 27/50       1.0000      5     0.0033       3/5      -0.0011        0.0086  0.3125       1.0000
+P4                     A11 - A12     50  0.0010 26/50       1.0000      5     0.0022       3/5      -0.0029        0.0066  0.6250       1.0000
+P5                     A15 - A12     50  0.0003 25/50       1.0000      5     0.0025       3/5      -0.0019        0.0070  0.6250       1.0000
+P6                     A16 - A12     50 -0.0174 10/50       0.0000      5    -0.0189       0/5      -0.0252       -0.0115  0.0625       0.9375
+P7    best quantum - MLP-matched     50  0.0126 37/50       0.0077      5     0.0075       4/5      -0.0137        0.0205  0.6250       1.0000
+P7 best quantum - best classical     50 -0.0182  7/50       0.0000      5    -0.0332       1/5      -0.0741       -0.0068  0.1250       1.0000
+
+--- [binary] objective x readout interactions (difference of the objective's effect between readouts) ---
+      objective                            contrast  effect_r1_median  effect_r2_median  median  wins  p_seed_holm  task_mean tasks_pos  CI_task_low  CI_task_high  p_task_holm
+        HS-QMeL effect on fidelity - effect on QSVM           -0.0019           -0.0304  0.0253 49/50       0.0000     0.0384       5/5       0.0166        0.0734       0.5625
+        HS-QMeL  effect on fidelity - effect on VQC           -0.0019            0.0159 -0.0201 12/50       0.0002    -0.0143       1/5      -0.0286        0.0023       0.5625
+        HS-QMeL      effect on QSVM - effect on VQC           -0.0304            0.0159 -0.0476  0/50       0.0000    -0.0527       0/5      -0.0717       -0.0377       0.5625
+normalised QMeL effect on fidelity - effect on QSVM            0.0082           -0.0097  0.0174 49/50       0.0000     0.0339       5/5       0.0134        0.0702       0.5625
+normalised QMeL  effect on fidelity - effect on VQC            0.0082            0.0072  0.0164 32/50       0.0008     0.0245       4/5       0.0046        0.0434       0.5625
+normalised QMeL      effect on QSVM - effect on VQC           -0.0097            0.0072 -0.0144 16/50       0.2105    -0.0093       2/5      -0.0346        0.0156       0.6250
+     end-to-end effect on fidelity - effect on QSVM            0.0008            0.0006  0.0024 28/50       0.3374     0.0042       3/5      -0.0012        0.0095       0.6250
+     end-to-end  effect on fidelity - effect on VQC            0.0008            0.0356 -0.0333  5/50       0.0000    -0.0300       0/5      -0.0408       -0.0191       0.5625
+     end-to-end      effect on QSVM - effect on VQC            0.0006            0.0356 -0.0362  3/50       0.0000    -0.0342       0/5      -0.0421       -0.0262       0.5625
+
+=== [multiclass] ['Families8']
+    comparisons: seed level (registered) | task level (added) ===
+id                    comparison  pairs  median  wins  p_seed_holm  tasks
+P1                      A12 - A3     10  0.0731 10/10       0.0293      1
+P2                      A6 - A12     10 -0.0505  0/10       0.0293      1
+P2                      A9 - A12     10 -0.0712  0/10       0.0293      1
+P3                       A4 - A1     10 -0.0019  4/10       1.0000      1
+P3                       A7 - A1     10  0.1172 10/10       0.0293      1
+P3                      A13 - A1     10  0.0404  9/10       0.0957      1
+P3                       A5 - A2     10 -0.0130  2/10       0.1641      1
+P3                       A8 - A2     10 -0.0128  0/10       0.0293      1
+P3                      A14 - A2     10  0.0044  8/10       0.4199      1
+P4                     A10 - A12     10 -0.0049  5/10       1.0000      1
+P4                     A11 - A12     10  0.0119  8/10       0.7734      1
+P5                     A15 - A12     10 -0.0057  5/10       1.0000      1
+P6                     A16 - A12     10 -0.0697  0/10       0.0293      1
+P7    best quantum - MLP-matched     10  0.1521 10/10       0.0293      1
+P7 best quantum - best classical     10 -0.0547  0/10       0.0293      1
+
+--- [multiclass] objective x readout interactions (difference of the objective's effect between readouts) ---
+      objective                            contrast  effect_r1_median  effect_r2_median  median  wins  p_seed_holm
+        HS-QMeL effect on fidelity - effect on QSVM           -0.0019           -0.0130  0.0131  6/10       0.2109
+        HS-QMeL  effect on fidelity - effect on VQC           -0.0019            0.0280 -0.0245  2/10       0.2109
+        HS-QMeL      effect on QSVM - effect on VQC           -0.0130            0.0280 -0.0332  1/10       0.0977
+normalised QMeL effect on fidelity - effect on QSVM            0.1172           -0.0128  0.1315 10/10       0.0176
+normalised QMeL  effect on fidelity - effect on VQC            0.1172            0.0017  0.1139 10/10       0.0176
+normalised QMeL      effect on QSVM - effect on VQC           -0.0128            0.0017 -0.0151  1/10       0.1465
+     end-to-end effect on fidelity - effect on QSVM            0.0404            0.0044  0.0393  9/10       0.0977
+     end-to-end  effect on fidelity - effect on VQC            0.0404            0.0731 -0.0268  1/10       0.0586
+     end-to-end      effect on QSVM - effect on VQC            0.0044            0.0731 -0.0724  0/10       0.0176
+
+=== [binary_without_AllAttacks_vs_Benign] ['BruteForce_vs_Benign', 'Recon_vs_Benign', 'Spoofing_vs_Benign', 'Web_vs_Benign']
+    comparisons: seed level (registered) | task level (added) ===
+id                    comparison  pairs  median  wins  p_seed_holm  tasks  task_mean tasks_pos  CI_task_low  CI_task_high  p_task  p_task_holm
+P1                      A12 - A3     40  0.0395 39/40       0.0000      4     0.0383       4/4       0.0331        0.0436   0.125          1.0
+P2                      A6 - A12     40 -0.0235  7/40       0.0057      4    -0.0162       1/4      -0.0271        0.0010   0.250          1.0
+P2                      A9 - A12     40 -0.0310  5/40       0.0000      4    -0.0356       0/4      -0.0587       -0.0159   0.125          1.0
+P3                       A4 - A1     40 -0.0135 14/40       1.0000      4     0.0061       1/4      -0.0158        0.0444   0.875          1.0
+P3                       A7 - A1     40  0.0043 29/40       0.0012      4     0.0224       3/4       0.0009        0.0590   0.250          1.0
+P3                      A13 - A1     40  0.0004 21/40       1.0000      4     0.0046       2/4      -0.0023        0.0155   0.875          1.0
+P3                       A5 - A2     40 -0.0325  1/40       0.0000      4    -0.0362       0/4      -0.0411       -0.0313   0.125          1.0
+P3                       A8 - A2     40 -0.0127  5/40       0.0000      4    -0.0158       0/4      -0.0245       -0.0111   0.125          1.0
+P3                      A14 - A2     40  0.0008 23/40       1.0000      4     0.0012       3/4      -0.0043        0.0069   0.625          1.0
+P4                     A10 - A12     40  0.0011 21/40       1.0000      4     0.0033       2/4      -0.0022        0.0098   0.625          1.0
+P4                     A11 - A12     40 -0.0025 17/40       1.0000      4     0.0008       2/4      -0.0041        0.0057   1.000          1.0
+P5                     A15 - A12     40 -0.0000 19/40       1.0000      4     0.0020       2/4      -0.0031        0.0081   0.875          1.0
+P6                     A16 - A12     40 -0.0191  6/40       0.0000      4    -0.0223       0/4      -0.0262       -0.0180   0.125          1.0
+P7    best quantum - MLP-matched     40  0.0091 28/40       0.1949      4     0.0040       3/4      -0.0218        0.0197   0.875          1.0
+P7 best quantum - best classical     40 -0.0176  6/40       0.0000      4    -0.0367       1/4      -0.0878       -0.0048   0.250          1.0
+
+--- [binary_without_AllAttacks_vs_Benign] objective x readout interactions (difference of the objective's effect between readouts) ---
+      objective                            contrast  effect_r1_median  effect_r2_median  median  wins  p_seed_holm  task_mean tasks_pos  CI_task_low  CI_task_high  p_task_holm
+        HS-QMeL effect on fidelity - effect on QSVM           -0.0135           -0.0325  0.0275 39/40       0.0000     0.0423       4/4       0.0149        0.0855          1.0
+        HS-QMeL  effect on fidelity - effect on VQC           -0.0135            0.0182 -0.0233  9/40       0.0015    -0.0160       1/4      -0.0310        0.0062          1.0
+        HS-QMeL      effect on QSVM - effect on VQC           -0.0325            0.0182 -0.0513  0/40       0.0000    -0.0583       0/4      -0.0779       -0.0462          1.0
+normalised QMeL effect on fidelity - effect on QSVM            0.0043           -0.0127  0.0170 39/40       0.0000     0.0382       4/4       0.0126        0.0832          1.0
+normalised QMeL  effect on fidelity - effect on VQC            0.0043            0.0096  0.0100 24/40       0.0172     0.0197       3/4      -0.0052        0.0433          1.0
+normalised QMeL      effect on QSVM - effect on VQC           -0.0127            0.0096 -0.0218 10/40       0.0146    -0.0185       1/4      -0.0420        0.0051          1.0
+     end-to-end effect on fidelity - effect on QSVM            0.0004            0.0008  0.0014 21/40       0.8057     0.0034       2/4      -0.0034        0.0101          1.0
+     end-to-end  effect on fidelity - effect on VQC            0.0004            0.0395 -0.0363  4/40       0.0000    -0.0337       0/4      -0.0440       -0.0211          1.0
+     end-to-end      effect on QSVM - effect on VQC            0.0008            0.0395 -0.0408  2/40       0.0000    -0.0370       0/4      -0.0451       -0.0290          1.0
+
+saved task_level_<group>.csv and interactions_<group>.csv in results/E1_cic_main_E14corrected/analysis

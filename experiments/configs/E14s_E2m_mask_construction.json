@@ -1,0 +1,48 @@
+{
+  "name": "E14s_E2m_mask_construction",
+  "dataset": "CIC-IoT-2023",
+  "tasks": [
+    "AllAttacks_vs_Benign"
+  ],
+  "qubits": [
+    4
+  ],
+  "n_train": [
+    200
+  ],
+  "arms": [
+    "A1",
+    "A2",
+    "A3",
+    "A7",
+    "A8",
+    "A9",
+    "A12",
+    "A14"
+  ],
+  "classical": [
+    "LogReg",
+    "RF",
+    "RBF-SVM",
+    "MLP-matched",
+    "RBF-mean",
+    "RF-all"
+  ],
+  "task_dir": "data/prepared/cic/tasks/F1",
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "settings": {
+    "masked_features": [
+      "Number",
+      "Tot sum"
+    ],
+    "val_order": "family_interleave",
+    "train_stratify": true
+  },
+  "purpose": "E14 supplementary (v1.6): the pooled task of E2m_mask_construction rerun with both corrections; every other task of E2m_mask_construction is unaffected (single-family classes) and is reused."
+}

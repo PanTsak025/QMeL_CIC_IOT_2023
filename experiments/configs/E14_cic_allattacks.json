@@ -1,0 +1,57 @@
+{
+  "name": "E14_cic_allattacks",
+  "dataset": "CIC-IoT-2023",
+  "task_dir": "data/prepared/cic/tasks/F2",
+  "purpose": "E14 (v1.6, methodological correction): E1's pooled task rerun with family-interleaved validation (QMeL checkpoints and geometry see every family) and family-stratified training (200 attack rows: 28-29 per family, remainder rotated by seed). Same task file, test set, selection pool, features, seeds, arms and optimisation as E1.",
+  "tasks": [
+    "AllAttacks_vs_Benign"
+  ],
+  "qubits": [
+    4
+  ],
+  "n_train": [
+    200
+  ],
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "arms": [
+    "A1",
+    "A2",
+    "A3",
+    "A4",
+    "A5",
+    "A6",
+    "A7",
+    "A8",
+    "A9",
+    "A10",
+    "A11",
+    "A12",
+    "A13",
+    "A14",
+    "A15",
+    "A16"
+  ],
+  "classical": [
+    "LogReg",
+    "RF",
+    "RBF-SVM",
+    "MLP-matched",
+    "RBF-mean",
+    "RF-all"
+  ],
+  "settings": {
+    "val_order": "family_interleave",
+    "train_stratify": true
+  }
+}

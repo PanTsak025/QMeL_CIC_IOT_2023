@@ -159,7 +159,7 @@ tested on ToN. Transfer is impossible here: the two datasets have different feat
 | Verification | column roles; second independent hash (0 collisions); canonicalisation (no merges); pools re-hashed (100%) | proves duplicate detection used exactly the 33 inputs |
 | Per-label report | within-label duplicates and cross-label conflicts separately for each of the 10 labels | requested for transparency; e.g. backdoor shares 11,644 of 12,901 records with scanning |
 | Ransomware | excluded from the predictive benchmark (91 clean records, 73 for training < 200 needed); statistics kept | not enough data for any task |
-| Tasks | 8 binary (vs normal), all attacks vs normal (equal shares), 9-class | protocol tasks without ransomware |
+| Tasks | 8 binary (vs normal), all attacks vs normal (equal target shares; backdoor and MITM fall short, corrected in E14), 9-class | protocol tasks without ransomware |
 | Rare classes | backdoor and MITM tasks (and the 9-class task): validation 100 / selection 300 per class; candidates 506 and 390; test = all held-out rows (238, 204) | keeps validation and selection balanced; no oversampling (the runner stops if a class has too few rows) |
 | Preprocessing | same three levels; categorical inputs one-hot encoded (fitted on the global training sample, no grouping of categories): 158 columns → 144 eligible | the same global rule as CIC |
 | Screening and ceiling | the same rule as CIC with class-balanced stumps: **no ToN task reaches 0.90**; DDoS 0.897764 is near the threshold | frozen before E3 (Section 5.1) |
@@ -362,8 +362,10 @@ on new inputs. The quantum models are competitive with small classical models an
    - the multiclass analysis has one task and 10 pairs;
    - ransomware is excluded.
 5. Repeated feature vectors after selecting 4 features, especially on ToN. The gap is reported on new rows as well.
-6. The parameter-matched MLP is small (26 parameters at 4 qubits). It fails on 9 classes, where P7 against it is not
-   meaningful.
+6. The MLP is approximately parameter-matched to the end-to-end quantum model (51 parameters at 4 qubits, binary):
+   49 parameters with 8 hidden units (binary), 47 (8 classes) and 51 (9 classes), both with 3 hidden units. It fails
+   on 9 classes, where P7 against it is not meaningful. **[corrected v1.6:** earlier text said 26 parameters, which is
+   the encoding alone**]**.
 7. KTA as a training objective was not run (E11). The budget control was run on ToN only, post-hoc.
 8. The v1.5 analyses are post-hoc. The registered results are reported first and unchanged.
 9. With 5 (CIC) or 9 (ToN) binary tasks, task-level tests have little power; across-task agreement and intervals are

@@ -1,0 +1,53 @@
+=== test macro_f1 vs qubits (mean over the comparison tasks; std over task means) ===
+qubits              2      4      6      8  n
+model                                        
+A1              0.582  0.646  0.660  0.666  6
+A12             0.723  0.736  0.741  0.738  5
+A14             0.733  0.755  0.757  0.760  5
+A2              0.673  0.720  0.735  0.737  6
+A3              0.711  0.703  0.719  0.711  5
+A7              0.649  0.683  0.706  0.710  6
+A8              0.679  0.709  0.716  0.716  6
+A9              0.708  0.696  0.679  0.643  5
+LogReg          0.602  0.656  0.679  0.686  6
+MLP-matched     0.656  0.694  0.699  0.703  6
+RBF-SVM         0.690  0.722  0.736  0.740  6
+RBF-mean        0.662  0.697  0.711  0.720  6
+RF              0.732  0.761  0.770  0.773  6
+RF-all          0.794  0.794  0.794  0.794  6
+best classical  0.731  0.760  0.770  0.774  6
+best quantum    0.689  0.722  0.734  0.738  6
+(n = tasks in the average: a model missing at some value is averaged over the tasks it has everywhere)
+
+std over task means:
+qubits              2      4      6      8
+model                                     
+A1              0.221  0.166  0.156  0.147
+A12             0.037  0.033  0.029  0.033
+A14             0.035  0.022  0.021  0.022
+A2              0.119  0.090  0.081  0.082
+A3              0.052  0.041  0.031  0.030
+A7              0.160  0.121  0.095  0.095
+A8              0.111  0.092  0.080  0.080
+A9              0.031  0.018  0.024  0.036
+LogReg          0.177  0.143  0.120  0.110
+MLP-matched     0.219  0.150  0.104  0.093
+RBF-SVM         0.111  0.088  0.081  0.081
+RBF-mean        0.147  0.111  0.100  0.088
+RF              0.108  0.092  0.083  0.086
+RF-all          0.063  0.063  0.063  0.063
+best classical  0.107  0.092  0.083  0.086
+best quantum    0.113  0.089  0.081  0.082
+
+=== E1's key comparisons at every qubits (pairs = tasks x seeds; VQC arms skipped where impossible) ===
+                                  median                           wins                     
+qubits                                 2       4       6       8      2      4      6      8
+id comparison                                                                               
+P1 A12 - A3                       0.0051  0.0404  0.0221  0.0339  15/25  29/30  27/30  28/30
+P2 A9 - A12                      -0.0178 -0.0354 -0.0704 -0.0991   5/25   2/30   0/30   0/30
+P3 A7 - A1                        0.0241  0.0119  0.0120  0.0096  27/30  25/30  26/30  25/30
+   A8 - A2                        0.0008 -0.0084 -0.0132 -0.0192  16/30   5/30   1/30   1/30
+P7 best quantum - MLP-matched     0.0050  0.0208  0.0297  0.0378  17/30  23/30  29/30  29/30
+   best quantum - best classical -0.0284 -0.0230 -0.0206 -0.0235   2/30   4/30   1/30   5/30
+
+saved in results/E4_analysis_E14corrected

@@ -18,13 +18,15 @@ and the other VQCs 300.
 """
 from __future__ import annotations
 
+import hashlib
 import time
 
 import numpy as onp
 
 from . import encoding as enc
 from .classical import fit_classical
-from .data import feature_columns, load_task, mask_columns, training_rows
+from .data import (composition, feature_columns, interleave_order, load_task, mask_columns, task_families,
+                   training_rows)
 from .geometry import geometry
 from .metrics import binary_metrics, multiclass_metrics, operating_points
 from .training import fidelity_scores, qsvm, readout_qubits, reference_states, train_encoding, train_vqc
@@ -37,14 +39,23 @@ VQC_ARMS = {"A3", "A6", "A9", "A10", "A11", "A12", "A13", "A14", "A15", "A16", "
 DEFAULTS = {"layers": 2, "var_layers": 2, "init_std": 0.1, "qmel_steps": 300, "qmel_lr": 0.03, "eval_every": 25,
             "eval_rows": 200, "qmel_batch": 0, "vqc_steps": 600, "e2e_steps": None, "vqc_batch": 32, "vqc_lr": 0.05, "n_ref": 200,
             "qsvm_C": [0.1, 1, 10, 100], "rbf_gammas": [0.03, 0.1, 0.3, 1, 3], "lambda_grid": [0.1, 0.25, 0.5],
-            "geometry_rows": 200, "masked_features": []}
+            "geometry_rows": 200, "masked_features": [],
+            # PROTOCOL v1.6 (E14). Defaults reproduce E1-E12 exactly.
+            "val_order": "file",        # "family_interleave": pooled classes alternate families in validation order
+            "train_stratify": False}    # True: pooled classes draw an equal number of training rows per family
 
 
 def prepare(task_prefix: str, q: int, n: int, seed: int, s: dict) -> dict:
     """Rows, columns, masking and angles for one job (everything fitted on the training rows only)."""
     T = load_task(task_prefix)
     cols = feature_columns(T, q)
-    idx = training_rows(T["yc"], n, seed)
+    fam = None if T["legacy"] else task_families(task_prefix)
+    if s.get("val_order", "file") == "family_interleave" and fam is not None:
+        o = interleave_order(T["yv"], fam["val"])
+        T["Xv"], T["yv"], fam["val"] = T["Xv"][o], T["yv"][o], fam["val"][o]
+    elif s.get("val_order", "file") not in ("file", "family_interleave"):
+        raise ValueError(s["val_order"])
+    idx = training_rows(T["yc"], n, seed, None if fam is None else fam["cand"], bool(s.get("train_stratify")))
     X_tr, y_tr = T["Xc"][idx][:, cols].copy(), T["yc"][idx]
     sets = {"va": T["Xv"][:, cols].copy(), "te": T["Xt"][:, cols].copy()}
     if T["X_calib"] is not None:
@@ -60,7 +71,22 @@ def prepare(task_prefix: str, q: int, n: int, seed: int, s: dict) -> dict:
     return {"T": T, "cols": cols, "features": [T["names"][c] for c in cols], "masked": masked,
             "A_tr": enc.to_angles(X_tr, lo, hi), "y_tr": y_tr, "A": A, "K": len(T["classes"]),
             "X_tr_all": T["Xc"][idx], "X_va_all": T["Xv"], "X_te_all": T["Xt"],
-            "X_cal_all": T["X_calib"], "X_big_all": T["X_benign_large"]}
+            "X_cal_all": T["X_calib"], "X_big_all": T["X_benign_large"], "sampling": sampling_record(T, fam, idx, s)}
+
+
+def sampling_record(T, fam, idx, s):
+    """Family composition of every slice a job uses (PROTOCOL v1.6): training subset, full validation, the QMeL
+    checkpoint subset (first eval_rows per class), the geometry subset (first geometry_rows per class), test."""
+    if fam is None:
+        return None
+    first = lambda k: onp.concatenate([onp.flatnonzero(T["yv"] == c)[:k] for c in sorted(set(T["yv"].tolist()))])
+    return {"val_order": s.get("val_order", "file"), "train_stratify": bool(s.get("train_stratify")),
+            "candidates": composition(fam["cand"], T["yc"]), "train": composition(fam["cand"], T["yc"], idx),
+            "validation_full (VQC, QSVM, classical)": composition(fam["val"], T["yv"]),
+            "validation_qmel": composition(fam["val"], T["yv"], first(s["eval_rows"])),
+            "validation_geometry": composition(fam["val"], T["yv"], first(s["geometry_rows"])),
+            "test": composition(fam["test"], T["yt"]),
+            "train_rows_hash": hashlib.sha1(onp.sort(idx).tobytes()).hexdigest()}
 
 
 def select_lambda(task_prefix, q, n, s, seed=0):
@@ -192,5 +218,5 @@ def run_job(task_prefix: str, q: int, n: int, seed: int, arms: list[str], classi
     meta = {"features": P["features"], "masked": [P["features"][j] for j in P["masked"]], "n_classes": K,
             "classes": P["T"]["classes"], "lambda": lam, "timing": {k: (float(v) if v is not None else None)
                                                                      for k, v in timing.items()},
-            "legacy_task_file": P["T"]["legacy"]}
+            "legacy_task_file": P["T"]["legacy"], "sampling": P["sampling"]}
     return {"rows": rows, "geometry": geo, "params": params, "scores": scores, "meta": meta}

@@ -1,0 +1,96 @@
+merged results: results/E5_cic_sizes_E14corrected (pooled task AllAttacks_vs_Benign replaced; 14 models)
+
+=== attack-class family composition (mean over seeds) ===
+version                         corrected
+slice               family               
+test                BruteForce     143.00
+                    DDoS           143.00
+                    DoS            143.00
+                    Mirai          143.00
+                    Recon          143.00
+                    Spoofing       143.00
+                    Web            143.00
+train               BruteForce      39.20
+                    DDoS            39.24
+                    DoS             39.32
+                    Mirai           39.36
+                    Recon           39.40
+                    Spoofing        39.40
+                    Web             39.08
+validation_geometry BruteForce      28.00
+                    DDoS            29.00
+                    DoS             29.00
+                    Mirai           29.00
+                    Recon           29.00
+                    Spoofing        28.00
+                    Web             28.00
+validation_qmel     BruteForce      28.00
+                    DDoS            29.00
+                    DoS             29.00
+                    Mirai           29.00
+                    Recon           29.00
+                    Spoofing        28.00
+                    Web             28.00
+
+=== AllAttacks_vs_Benign: original vs corrected, per model (mean over seeds; change = corrected - original) ===
+
+-- macro_f1 --
+      model  orig_mean  orig_sd  corr_mean  corr_sd  median_change wins_corrected
+         A1      0.766    0.006      0.766    0.005          0.000         67/125
+        A12      0.779    0.009      0.779    0.009         -0.001         56/125
+        A14      0.780    0.012      0.783    0.011          0.001         67/125
+         A2      0.783    0.015      0.783    0.014          0.000         63/125
+         A3      0.741    0.039      0.743    0.036          0.000         63/125
+         A7      0.766    0.021      0.764    0.027         -0.000         59/125
+         A8      0.767    0.030      0.765    0.035          0.000         63/125
+         A9      0.682    0.052      0.680    0.051         -0.005         59/125
+     LogReg      0.762    0.005      0.762    0.005         -0.001         58/125
+MLP-matched      0.755    0.036      0.757    0.030          0.004         68/125
+    RBF-SVM      0.782    0.014      0.783    0.014          0.000         65/125
+   RBF-mean      0.773    0.009      0.774    0.009          0.000         67/125
+         RF      0.793    0.029      0.794    0.029          0.002         69/125
+     RF-all      0.803    0.040      0.806    0.037          0.002         68/125
+
+-- DR@1%FPR --
+      model  orig_mean  orig_sd  corr_mean  corr_sd  median_change wins_corrected
+         A1      0.087    0.078      0.080    0.065         -0.001         56/125
+        A12      0.330    0.127      0.287    0.129         -0.044         47/125
+        A14      0.224    0.144      0.236    0.136          0.014         65/125
+         A2      0.247    0.144      0.239    0.151          0.000         61/125
+         A3      0.217    0.066      0.227    0.069          0.007         69/125
+         A7      0.388    0.095      0.399    0.056         -0.004         58/125
+         A8      0.269    0.139      0.287    0.139          0.014         66/125
+         A9      0.217    0.150      0.235    0.147          0.012         65/125
+     LogReg      0.308    0.063      0.298    0.080          0.001         66/125
+MLP-matched      0.216    0.186      0.259    0.178          0.011         66/125
+    RBF-SVM      0.197    0.124      0.187    0.137          0.001         63/125
+   RBF-mean      0.223    0.132      0.202    0.151         -0.006         48/125
+         RF      0.427    0.105      0.447    0.069          0.003         67/125
+     RF-all      0.484    0.101      0.501    0.062          0.005         66/125
+
+-- DR@0.1%FPR --
+      model  orig_mean  orig_sd  corr_mean  corr_sd  median_change wins_corrected
+         A1      0.024    0.044      0.013    0.032         -0.001         51/125
+        A12      0.117    0.108      0.109    0.105          0.003         65/125
+        A14      0.058    0.073      0.074    0.085          0.004         70/125
+         A2      0.060    0.086      0.060    0.079          0.001         64/125
+         A3      0.116    0.061      0.095    0.059         -0.012         49/125
+         A7      0.262    0.088      0.278    0.053          0.010         72/125
+         A8      0.074    0.105      0.124    0.127          0.014         72/125
+         A9      0.089    0.105      0.084    0.086          0.004         68/125
+     LogReg      0.120    0.058      0.125    0.058          0.000         61/125
+MLP-matched      0.046    0.073      0.084    0.106          0.006         71/125
+    RBF-SVM      0.055    0.066      0.039    0.055         -0.001         52/125
+   RBF-mean      0.087    0.099      0.083    0.109         -0.003         42/125
+         RF      0.262    0.144      0.276    0.141          0.002         66/125
+     RF-all      0.402    0.108      0.415    0.070         -0.002         56/125
+
+=== geometry per representation (validation rows; mean over seeds) ===
+               original                                                 corrected                                                
+                   D_HS trace_distance normalised_overlap    KTA purity      D_HS trace_distance normalised_overlap    KTA purity
+representation                                                                                                                   
+e2e               0.808          0.780              0.273  0.408  0.553     0.377          0.519              0.576  0.199  0.452
+fixed             0.627          0.796              0.252  0.369  0.418     0.309          0.562              0.560  0.183  0.350
+normalized        0.623          0.851              0.089  0.440  0.339     0.262          0.579              0.339  0.240  0.198
+
+saved e14_*.csv in results/E14s_E5_cic_sizes/analysis

@@ -1,0 +1,58 @@
+tasks with a multi-family class: ['AllAttacks_vs_Benign', 'AllAttacks_vs_Normal']
+
+=== AllAttacks_vs_Benign, class 'Attack' ===
+                                                                 BruteForce    DDoS     DoS   Mirai   Recon Spoofing     Web backdoor ddos dos injection mitm password scanning xss
+slice                                                                                                                                                                              
+candidates                                                           2858.0  2858.0  2858.0  2858.0  2858.0   2858.0  2858.0                                                       
+train original: mean over 10 seeds                                     30.3    27.5    27.9    29.2    29.4     28.0    27.7                                                       
+train original: min over seeds                                         24.0    20.0    21.0    19.0    16.0     18.0    20.0                                                       
+train original: seeds with the family absent                            0.0     0.0     0.0     0.0     0.0      0.0     0.0                                                       
+train corrected: mean over 10 seeds                                    28.5    28.5    28.6    28.7    28.7     28.6    28.4                                                       
+train corrected: min over seeds                                        28.0    28.0    28.0    28.0    28.0     28.0    28.0                                                       
+train corrected: seeds with the family absent                           0.0     0.0     0.0     0.0     0.0      0.0     0.0                                                       
+validation (full; VQC, QSVM, classical)                                72.0    72.0    72.0    72.0    72.0     72.0    72.0                                                       
+validation, first 200 (QMeL checkpoints and geometry), original                72.0    72.0    56.0                                                                                
+validation, first 200 (QMeL checkpoints and geometry), corrected       28.0    29.0    29.0    29.0    29.0     28.0    28.0                                                       
+test                                                                  143.0   143.0   143.0   143.0   143.0    143.0   143.0                                                       
+selection pool (rebuilt from the clean pools)                         715.0   715.0   715.0   715.0   715.0    715.0   715.0                                                        
+
+=== AllAttacks_vs_Normal, class 'attack' ===
+                                                                 BruteForce DDoS DoS Mirai Recon Spoofing Web backdoor    ddos     dos injection   mitm password scanning     xss
+slice                                                                                                                                                                            
+candidates                                                                                                       218.0  2500.0  2500.0    2500.0  102.0   2500.0   2500.0  2500.0
+train original: mean over 10 seeds                                                                                 2.5    31.6    34.9      32.6    1.5     30.7     33.6    32.6
+train original: min over seeds                                                                                     1.0    26.0    29.0      26.0    0.0     26.0     27.0    25.0
+train original: seeds with the family absent                                                                       0.0     0.0     0.0       0.0    2.0      0.0      0.0     0.0
+train corrected: mean over 10 seeds                                                                               25.0    25.0    25.0      25.0   25.0     25.0     25.0    25.0
+train corrected: min over seeds                                                                                   25.0    25.0    25.0      25.0   25.0     25.0     25.0    25.0
+train corrected: seeds with the family absent                                                                      0.0     0.0     0.0       0.0    0.0      0.0      0.0     0.0
+validation (full; VQC, QSVM, classical)                                                                           63.0    63.0    63.0      63.0   63.0     63.0     63.0    63.0
+validation, first 200 (QMeL checkpoints and geometry), original                                                   63.0    63.0    63.0      11.0                                 
+validation, first 200 (QMeL checkpoints and geometry), corrected                                                  25.0    25.0    25.0      25.0   25.0     25.0     25.0    25.0
+test                                                                                                             125.0   125.0   125.0     125.0  125.0    125.0    125.0   125.0
+selection pool (rebuilt from the clean pools)                                                                    625.0   625.0   625.0     625.0  625.0    625.0    625.0   625.0 
+
+=== exact identical vectors between slices (all eligible columns), every task ===
+                  task_dir                 task  val_rows_equal_to_a_candidate  test_rows_equal_to_a_candidate  test_rows_equal_to_a_val_row
+data/prepared/cic/tasks/F2 AllAttacks_vs_Benign                              0                               0                             0
+data/prepared/cic/tasks/F2 BruteForce_vs_Benign                              0                               0                             0
+data/prepared/cic/tasks/F2       DDoS_vs_Benign                              0                               0                             0
+data/prepared/cic/tasks/F2        DoS_vs_Benign                              0                               0                             0
+data/prepared/cic/tasks/F2            Families8                              0                               0                             0
+data/prepared/cic/tasks/F2             Labels34                              0                               0                             0
+data/prepared/cic/tasks/F2      Mirai_vs_Benign                              0                               0                             0
+data/prepared/cic/tasks/F2      Recon_vs_Benign                              0                               0                             0
+data/prepared/cic/tasks/F2   Spoofing_vs_Benign                              0                               0                             0
+data/prepared/cic/tasks/F2        Web_vs_Benign                              0                               0                             0
+data/prepared/ton/tasks/F2 AllAttacks_vs_Normal                              0                               0                             0
+data/prepared/ton/tasks/F2   Backdoor_vs_Normal                              0                               0                             0
+data/prepared/ton/tasks/F2       DDoS_vs_Normal                              0                               0                             0
+data/prepared/ton/tasks/F2        DoS_vs_Normal                              0                               0                             0
+data/prepared/ton/tasks/F2  Injection_vs_Normal                              0                               0                             0
+data/prepared/ton/tasks/F2       MITM_vs_Normal                              0                               0                             0
+data/prepared/ton/tasks/F2   Password_vs_Normal                              0                               0                             0
+data/prepared/ton/tasks/F2   Scanning_vs_Normal                              0                               0                             0
+data/prepared/ton/tasks/F2               Types9                              0                               0                             0
+data/prepared/ton/tasks/F2        XSS_vs_Normal                              0                               0                             0
+
+saved results/audit/sampling_composition.csv and slice_vector_overlap.csv

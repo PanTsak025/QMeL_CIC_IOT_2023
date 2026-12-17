@@ -1,0 +1,58 @@
+{
+  "name": "E14_ton_allattacks",
+  "dataset": "ToN-IoT",
+  "task_dir": "data/prepared/ton/tasks/F2",
+  "purpose": "E14 (v1.6, methodological correction): E3's pooled task rerun with family-interleaved validation and family-stratified training (200 attack rows: 25 per type). Includes the corrected E12 budget control (A12x900). Same task file, test set, selection pool, features, seeds and optimisation as E3.",
+  "tasks": [
+    "AllAttacks_vs_Normal"
+  ],
+  "qubits": [
+    4
+  ],
+  "n_train": [
+    200
+  ],
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "arms": [
+    "A1",
+    "A2",
+    "A3",
+    "A4",
+    "A5",
+    "A6",
+    "A7",
+    "A8",
+    "A9",
+    "A10",
+    "A11",
+    "A12",
+    "A13",
+    "A14",
+    "A15",
+    "A16",
+    "A12x900"
+  ],
+  "classical": [
+    "LogReg",
+    "RF",
+    "RBF-SVM",
+    "MLP-matched",
+    "RBF-mean",
+    "RF-all"
+  ],
+  "settings": {
+    "val_order": "family_interleave",
+    "train_stratify": true
+  }
+}

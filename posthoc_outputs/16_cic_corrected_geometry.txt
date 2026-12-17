@@ -1,0 +1,48 @@
+ceiling (excluded): ['DDoS_vs_Benign', 'DoS_vs_Benign', 'Mirai_vs_Benign']; groups: {'binary': ['AllAttacks_vs_Benign', 'BruteForce_vs_Benign', 'Recon_vs_Benign', 'Spoofing_vs_Benign', 'Web_vs_Benign'], 'multiclass': ['Families8'], 'binary_without_AllAttacks_vs_Benign': ['BruteForce_vs_Benign', 'Recon_vs_Benign', 'Spoofing_vs_Benign', 'Web_vs_Benign']}
+
+=== within-task association of geometry change with F1 change (vs the fixed encoding of the same task and seed) ===
+                              group  readout           geometry  tasks  points within-task rho [95% CI] tasks_rho_pos   FE slope per SD [95% CI]  within_rep_rho_median  pooled_level_rho
+                             binary fidelity               D_HS      5     150     -0.34 [-0.63, +0.06]           1/5 -0.0029 [-0.0070, +0.0021]                 -0.018             0.610
+                             binary fidelity     trace_distance      5     150     +0.40 [+0.30, +0.50]           5/5 +0.0089 [+0.0023, +0.0158]                  0.200             0.915
+                             binary fidelity normalised_overlap      5     150     -0.36 [-0.52, -0.18]           0/5 -0.0070 [-0.0141, -0.0022]                 -0.079            -0.796
+                             binary fidelity                KTA      5     150     +0.20 [-0.11, +0.46]           4/5 +0.0061 [-0.0005, +0.0155]                  0.212             0.875
+                             binary fidelity             purity      5     150     -0.51 [-0.71, -0.28]           0/5 -0.0055 [-0.0079, -0.0035]                 -0.236             0.002
+                             binary     QSVM               D_HS      5     150     -0.45 [-0.52, -0.37]           0/5 -0.0093 [-0.0147, -0.0062]                 -0.079             0.303
+                             binary     QSVM     trace_distance      5     150     -0.13 [-0.30, +0.03]           1/5 -0.0044 [-0.0087, +0.0004]                  0.188             0.626
+                             binary     QSVM normalised_overlap      5     150     +0.22 [+0.03, +0.40]           4/5 +0.0023 [-0.0017, +0.0079]                 -0.091            -0.427
+                             binary     QSVM                KTA      5     150     -0.41 [-0.61, -0.22]           0/5 -0.0071 [-0.0132, -0.0025]                  0.176             0.524
+                             binary     QSVM             purity      5     150     -0.38 [-0.48, -0.24]           0/5 -0.0077 [-0.0111, -0.0049]                 -0.139             0.004
+                             binary      VQC               D_HS      5     150     +0.23 [+0.05, +0.40]           5/5 +0.0078 [-0.0011, +0.0139]                  0.067             0.690
+                             binary      VQC     trace_distance      5     150     -0.40 [-0.58, -0.21]           0/5 -0.0079 [-0.0194, -0.0019]                 -0.042             0.616
+                             binary      VQC normalised_overlap      5     150     +0.50 [+0.31, +0.65]           5/5 +0.0151 [+0.0061, +0.0230]                  0.018            -0.438
+                             binary      VQC                KTA      5     150     -0.37 [-0.47, -0.24]           0/5 -0.0082 [-0.0117, -0.0039]                  0.152             0.636
+                             binary      VQC             purity      5     150     +0.29 [+0.14, +0.42]           5/5 +0.0102 [+0.0019, +0.0182]                 -0.006             0.355
+                         multiclass fidelity               D_HS      1      30     -0.75 [-0.85, -0.69]           0/1 -0.0412 [-0.0474, -0.0357]                  0.273            -0.582
+                         multiclass fidelity     trace_distance      1      30     +0.84 [+0.71, +0.93]           1/1 +0.0480 [+0.0409, +0.0547]                  0.515             0.761
+                         multiclass fidelity normalised_overlap      1      30     -0.63 [-0.78, -0.48]           0/1 -0.0437 [-0.0497, -0.0368]                 -0.406            -0.641
+                         multiclass fidelity             purity      1      30     -0.82 [-0.91, -0.77]           0/1 -0.0477 [-0.0531, -0.0418]                 -0.200            -0.801
+                         multiclass     QSVM               D_HS      1      30     -0.06 [-0.34, +0.32]           0/1 -0.0032 [-0.0075, +0.0012]                 -0.406             0.047
+                         multiclass     QSVM     trace_distance      1      30     -0.22 [-0.64, +0.21]           0/1 -0.0030 [-0.0064, +0.0007]                 -0.261            -0.359
+                         multiclass     QSVM normalised_overlap      1      30     +0.52 [+0.24, +0.77]           1/1 +0.0046 [+0.0016, +0.0073]                  0.285             0.581
+                         multiclass     QSVM             purity      1      30     +0.03 [-0.31, +0.49]           1/1 -0.0001 [-0.0045, +0.0046]                 -0.006             0.071
+                         multiclass      VQC               D_HS      1      30     +0.19 [-0.05, +0.42]           1/1 -0.0007 [-0.0091, +0.0081]                 -0.042             0.423
+                         multiclass      VQC     trace_distance      1      30     -0.33 [-0.58, -0.07]           0/1 -0.0179 [-0.0245, -0.0118]                  0.030             0.089
+                         multiclass      VQC normalised_overlap      1      30     +0.48 [+0.33, +0.71]           1/1 +0.0204 [+0.0146, +0.0269]                 -0.345            -0.026
+                         multiclass      VQC             purity      1      30     +0.19 [-0.04, +0.40]           1/1 +0.0078 [-0.0002, +0.0159]                  0.079             0.048
+binary_without_AllAttacks_vs_Benign fidelity               D_HS      4     120     -0.36 [-0.69, +0.14]           1/4 -0.0036 [-0.0075, +0.0056]                  0.036             0.515
+binary_without_AllAttacks_vs_Benign fidelity     trace_distance      4     120     +0.43 [+0.32, +0.53]           4/4 +0.0108 [+0.0030, +0.0178]                  0.267             0.875
+binary_without_AllAttacks_vs_Benign fidelity normalised_overlap      4     120     -0.35 [-0.55, -0.12]           0/4 -0.0084 [-0.0160, -0.0020]                 -0.067            -0.725
+binary_without_AllAttacks_vs_Benign fidelity                KTA      4     120     +0.18 [-0.21, +0.53]           3/4 +0.0077 [-0.0013, +0.0195]                  0.248             0.817
+binary_without_AllAttacks_vs_Benign fidelity             purity      4     120     -0.55 [-0.75, -0.28]           0/4 -0.0063 [-0.0087, -0.0047]                 -0.242            -0.107
+binary_without_AllAttacks_vs_Benign     QSVM               D_HS      4     120     -0.48 [-0.54, -0.42]           0/4 -0.0115 [-0.0161, -0.0088]                 -0.103             0.040
+binary_without_AllAttacks_vs_Benign     QSVM     trace_distance      4     120     -0.13 [-0.32, +0.07]           1/4 -0.0050 [-0.0098, +0.0008]                  0.188             0.377
+binary_without_AllAttacks_vs_Benign     QSVM normalised_overlap      4     120     +0.26 [+0.04, +0.45]           3/4 +0.0034 [-0.0020, +0.0094]                 -0.055            -0.133
+binary_without_AllAttacks_vs_Benign     QSVM                KTA      4     120     -0.45 [-0.66, -0.24]           0/4 -0.0093 [-0.0149, -0.0041]                  0.152             0.231
+binary_without_AllAttacks_vs_Benign     QSVM             purity      4     120     -0.39 [-0.51, -0.19]           0/4 -0.0086 [-0.0121, -0.0056]                 -0.133            -0.087
+binary_without_AllAttacks_vs_Benign      VQC               D_HS      4     120     +0.15 [+0.00, +0.29]           4/4 +0.0047 [-0.0024, +0.0112]                  0.048             0.607
+binary_without_AllAttacks_vs_Benign      VQC     trace_distance      4     120     -0.39 [-0.61, -0.17]           0/4 -0.0063 [-0.0215, -0.0010]                 -0.061             0.508
+binary_without_AllAttacks_vs_Benign      VQC normalised_overlap      4     120     +0.47 [+0.23, +0.69]           4/4 +0.0127 [+0.0051, +0.0230]                  0.024            -0.327
+binary_without_AllAttacks_vs_Benign      VQC                KTA      4     120     -0.38 [-0.50, -0.19]           0/4 -0.0076 [-0.0127, -0.0027]                  0.091             0.539
+binary_without_AllAttacks_vs_Benign      VQC             purity      4     120     +0.22 [+0.10, +0.34]           4/4 +0.0075 [+0.0005, +0.0162]                 -0.042             0.282
+
+saved geometry_within_points.csv and geometry_within_summary.csv in results/E1_cic_main_E14corrected/analysis
