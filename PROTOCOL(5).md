@@ -1,9 +1,138 @@
 ---
-title: "Research protocol v1.0 (frozen for E1, 2026-12-15): Learning Quantum Representations for Network Intrusion Detection"
+title: "Research protocol v1.5 (v1.0 frozen for E1 on 2026-12-15; amendments in Section 0): Learning Quantum Representations for Network Intrusion Detection"
 subtitle: "Target: International Journal of Information Security (IJIS). Status: FROZEN after the timing pilot; any later change is recorded in Section 0 with its date and reason."
 ---
 
-# 0. Amendments after E1 (v1.1, 2026-12-15)
+# 0. Post-hoc analyses and extension (v1.5, 2026-12-16)
+
+Added after E1–E7, in response to a review of the results. **Everything here is labelled post-hoc in the paper.** The
+registered analyses stay unchanged and are reported first.
+
+- **Within-task geometry (RQ3)** (`analysis/geometry_within.py`, no training). The registered T5 correlations pool tasks,
+  so task difficulty can inflate them.
+  - For every task and seed, the change against the fixed encoding is computed for D_HS, trace distance, normalised
+    overlap, KTA and purity, and for test macro-F1 of the same readout. The pairs are fidelity A4/A7/A13 vs A1, QSVM
+    A5/A8/A14 vs A2, VQC A6/A9/A12 vs A3.
+  - Associations are reported per readout, separately for binary and multiclass tasks:
+    - within-task Spearman ρ, with the median, the tasks with ρ > 0, and the Fisher-z mean with a bootstrap over tasks;
+    - a fixed-effects slope on task-demeaned changes, with a bootstrap over tasks;
+    - the stricter within-(task, representation) ρ over seeds;
+    - the old pooled correlation of levels, for comparison.
+  - `statsmodels` is not used: task grouping is handled by demeaning and by resampling whole tasks.
+- **Dependence-aware statistics and interactions** (`analysis/task_level.py`, no training).
+  - Every comparison is reported at the registered seed level (task × seed pairs) and at the task level: one mean per
+    task, the tasks with a positive mean, an exact Wilcoxon test over tasks with Holm, and a bootstrap over tasks.
+  - The smallest possible task-level p is 2/2ⁿ (5 CIC binary tasks: 0.0625).
+  - **Objective × readout interactions:** for each objective, the difference of its effect between two readouts,
+    tested the same way.
+  - The **CIC binary-only and multiclass tables** are produced with the same grouping as ToN.
+- **Low false-alarm verification** (`analysis/low_fpr.py`, no training). Tasks: CIC all attacks; ToN backdoor, all
+  attacks, scanning. Models: A7, A8, A12, RBF mean-similarity, RF, RBF-SVM.
+  - The calibration scores of T4 were not saved, so the 50,000-row large benign set is split into a calibration half
+    (threshold) and an evaluation half (achieved FPR).
+  - Reported: recall at 0.1%, 0.5% and 1% FPR and the achieved FPRs. 95% bootstrap intervals resample the attacks and
+    both benign halves and re-derive the thresholds (91–95% coverage in a simulation at these sizes).
+  - Also reported: standardised partial ROC-AUC over FPR ≤ 1%, and recall on unseen vs repeated attack rows.
+- **E12 on ToN (post-hoc extension, the only new training).**
+  - A12 is trained for 900 steps on all E3 tasks and seeds (100 jobs, one arm), to compare A10/A11 (300 QMeL + 600
+    fine-tuning steps) with end-to-end training at an **equal budget**.
+  - Reason: A11 − A12 was +0.012 (69/90) on ToN binary with 900 vs 600 steps, so that gain could be extra training.
+  - The original E12 (CIC only) is not needed: on CIC the QMeL arms lose despite their larger budget.
+- **Not run:** E8 (34-class; limited value) and E13 (fresh seeds). E11 (KTA training) stays optional. If it is not run,
+  KTA is removed from RQ2 as a training objective; the exact relation yᵀKy = m²·D_HS and the KTA geometry measurements
+  are kept.
+
+# 0a. Ceiling rule, ToN-4 and analysis groups (v1.4, 2026-12-16)
+
+Frozen after the ToN screening and **before any E3 result was inspected**. No CIC run or CIC result changes.
+
+- **Ceiling rule, identical for both datasets.** A task is in the ceiling group if the best single-feature stump
+  (depth-1 tree fit on the task's training candidates **with balanced class weights**) reaches macro-F1 ≥ 0.90 on the
+  task's **validation** rows, compared **unrounded**. It is applied to F2 with `analysis/ceiling.py`, recomputed from
+  the task data. The same weighted stump defines the per-feature artefact flag (≥ 0.90).
+  - **Why balanced weights (clarified before E3 ran):**
+    - The first, unweighted ToN check gave MITM 0.3333. With 390 MITM against 20,000 normal candidates, the stump
+      predicted "normal" everywhere, so the score measured the imbalance, not separability.
+    - A synthetic check of the same imbalance gave 0.696 unweighted vs 0.925 balanced for a well-separating feature.
+    - Equal class counts give equal weights, so balanced tasks score exactly as before (checked to the last digit).
+  - **Result of the weighted check (run before E3 was analysed):**
+    - **CIC:** Mirai 0.993, DoS 0.966, DDoS 0.950 (the existing ceiling group). The non-flood tasks reach at most 0.791.
+      Only BruteForce changed (0.619 → 0.679; 4,501 vs 20,000 candidates).
+    - **ToN:** no task; DDoS 0.897764 is near threshold. MITM rose from 0.333 to 0.775 and backdoor is unchanged
+      (0.883).
+- **DDoS (ToN) is a near-threshold case.** It is reported as such. Every aggregate binary comparison on ToN is repeated
+  without it as a sensitivity summary.
+- **ToN-4 (sweeps E6, E7):** DDoS, XSS, Password (the binary tasks with the most clean records) and Types9.
+- **Binary and multiclass analyses are separate on ToN.**
+  - Each group gets its own comparison table, with Holm correction within the table, and its own pooled central table
+    and geometry correlations.
+  - The multiclass group has one task (Types9), so its pairs are its 10 seeds and the bootstrap resamples seeds.
+  - Implemented as `--groups split` in `summarise.py` and `sweep.py`. The default pooled analysis is unchanged and
+    remains CIC's pre-registered E1 analysis.
+- **E6/E7 use the E2 arm set**, as CIC's E4/E5 (v1.2): A1, A2, A3, A7, A8, A9, A12, A14 + classical models; 5 seeds;
+  QMeL mini-batches of 200 above 200 rows per class. The anchor point is E3 (seeds 0–4). In E7, Types9 uses 25, 50
+  and 100 rows (200 from E3).
+- **Diagnostic, train–test representation overlap** (`analysis/overlap.py`). For every job it records how many
+  validation and test rows equal a training row:
+  - in the q selected features;
+  - after the angle transform;
+  - and how many equal a training row of another class.
+
+  Cleaning removes identical records across the split, but a coarse feature or clipping at the training percentiles can
+  make different records coincide. The split, the rows and the models are not changed.
+  - **Follow-up (`analysis/matched.py`):** balanced accuracy of every model separately on unmatched, matched and
+    contradicted test rows, rebuilt from the saved test scores (checked against `metrics.csv`). It also gives the
+    quantum–classical gap on new vs repeated rows. This is descriptive and changes no result.
+
+# 0b. Amendments for ToN-IoT (v1.3, 2026-12-16)
+
+Decided after the ToN-IoT inventory and cleaning (`docs/E0_ton_inventory.md`) and before any ToN task was built or any
+ToN model trained. No CIC-IoT-2023 decision changes.
+
+- **Inputs (33):**
+  - 10 numeric quantities and 23 categorical fields. The categorical fields include numeric codes: DNS class, type and
+    rcode, HTTP status. `-` ("not applicable") is its own category.
+  - Not inputs: identifiers (`ts`, IPs, ports, `uid`) and free text (`dns_query`, `http_uri`, `http_user_agent`,
+    `ssl_subject`, `ssl_issuer`, `http_referrer`).
+  - Cleaning as for CIC on these inputs: copies kept once; records with more than one type removed; test ⇔ hash % 5 = 0;
+    869 normal rows with a non-number in a numeric input dropped.
+- **Ransomware is excluded from the predictive benchmark.** Only 91 clean records are left (73 training), fewer than the
+  200 per class trained on. Its full cleaning statistics stay in E0.
+- **Tasks:**
+  - 8 binary tasks (backdoor, DDoS, DoS, injection, MITM, password, scanning, XSS vs normal);
+  - all attacks vs normal (equal shares of the 8 types);
+  - a 9-class task (`Types9`, replaces T-M10).
+- **Backdoor and MITM:**
+  - In the three tasks that contain them as a class (`Backdoor_vs_Normal`, `MITM_vs_Normal`, `Types9`), every class has
+    100 validation and 300 selection rows. Backdoor keeps 506 training candidates and MITM 390.
+  - 200 training rows per class are drawn independently for each seed; all arms of a seed share them (paired).
+  - Their test sets are all held-out rows (238 and 204).
+- **No oversampling:** the runner stops if a class has fewer candidates than the requested training size.
+- **E7 (learning curves):** the 9-class task is limited to 25, 50, 100 and 200 rows per class. The binary ToN-4 tasks keep
+  25–800.
+- **Preprocessing:**
+  - Unchanged levels: global rule (constant columns, Spearman 0.999 redundancy, log1p), per-task mRMR ranking on the
+    selection pool, angle scaling on each training subset.
+  - ToN-specific: one-hot encoding of the categorical inputs, fitted once on the global training sample, with no grouping
+    of rare categories.
+  - log1p is considered for numeric inputs only: a 0/1 column only changes scale under log1p, so its skewness cannot
+    change.
+- **Feature set:** F2 = all 33 inputs; no construction-dependent field is known for ToN. The stump screening is reported per
+  task; the artefact review and the ToN-4 choice follow it.
+- **Duplicate reporting:** within-label duplicates and cross-label conflicts are reported separately for every original
+  label, with a label × label matrix. The record representation is verified: column roles, hash = exact equality (checked
+  with an independent second hash), effect of canonicalisation, and the pools against the deduplication.
+
+# 0c. Amendments after E2 (v1.2, 2026-12-15)
+
+Recorded before E4/E5 were run.
+
+- **E4 (qubits) and E5 (training sizes) use the E2 arm set** (A1, A2, A3, A7, A8, A9, A12, A14 + all classical models) instead of the sweep set, for the same reasons as E2 (v1.1). 5 seeds (0–4).
+- **The anchor point (4 qubits, 200 rows) is E1** restricted to seeds 0–4; it is not run again.
+- **QMeL mini-batches above 200 rows per class:** for 400 and 800 rows per class, each QMeL step uses 200 random rows per class (same 300 steps). Reason: full-batch QMeL on 8 classes × 800 rows compares 6,400 states with each other at every step (several GB). Up to 200 rows per class it stays full batch, as in E1; the pilot reproduction is unchanged.
+- **Curves** average each model over the tasks it has at every point (the VQC readout cannot do 8 classes with 2 qubits, so its 2-qubit point excludes the 8-class task).
+
+# 0d. Amendments after E1 (v1.1, 2026-12-15)
 
 Recorded after E1 and before E2 was run. Neither changes how E1 is analysed.
 
@@ -11,19 +140,19 @@ Recorded after E1 and before E2 was run. Neither changes how E1 is analysed.
 - **E2 arm set reduced** from the sweep set to the arms that carry E1's conclusions: A1, A2, A3 (fixed encoding, three readouts), A7, A8, A9 (normalised QMeL, three readouts), A12, A14 (end-to-end, VQC and QSVM), plus all classical models. A15 and A16 are dropped: in E1 A15 showed no effect (P5) and A16 answers a different question (P6). The HS-QMeL arms are dropped because the normalised cost is the QMeL variant with an effect in E1. Reason: workload; 4 trainings per job instead of 6.
 - **E2 masking defined as two runs:** F1 with `Number` and `Tot sum` masked (5 seeds, compared with F1), and F2 with `Time_To_Live`, `HTTPS` and `IAT` masked (5 seeds, compared with E1). Masked columns are replaced by their training median, in the same feature positions.
 
-# 0z. Changes in v1.0 (2026-12-15)
+# 0e. Changes in v1.0 (2026-12-15)
 
 - **Frozen after the timing pilot.** No design change. Validation macro-F1 is now recorded for every model, so the best quantum arm and the best classical model (P7) are chosen on validation only. The deprecated `probability` argument of the RBF-SVM was removed (no effect on results).
 - **Measured timings** replace the hypothetical table in Section 8 (single worker, one job = all 20 arms + 6 classical models): Spoofing 4 qubits / 200 rows 179 s; Spoofing 8 qubits / 800 rows 1,933 s; 8-class 4 qubits / 200 rows 274 s; 34-class 6 qubits / 200 rows 2,128 s; the λ selection of A15 adds 84–377 s once per configuration.
 - **E1 estimate:** 90 jobs at about 140 s (binary) and 220 s (8-class) = about 3.7 h of compute, about 1 h with 8 workers.
 
-# 0a. Changes in v0.5
+# 0f. Changes in v0.5
 
 - **E0 (CIC) done:** cleaning counts, global preprocessing and screening are recorded in `docs/E0_data_audit.md`. Consequences: the flood tasks stay a ceiling group; no environment-sensitive feature is removed by rule; C-M34 needs smaller slices.
 
 - **Preprocessing split into three levels** (Section 4.4): **global** (cleaning, constant and redundant columns, log1p; identical for every task, as in the earlier conference pipeline), **per task** (mRMR ranking on the selection pool), **per training subset** (angle scaling). v0.4 decided the column cleaning per task.
 
-# 0b. Changes in v0.4 (alignment with the implementation)
+# 0g. Changes in v0.4 (alignment with the implementation)
 
 - **Construction-dependent features:** `Number` and `Tot sum` only. The 39-feature release has no `Weight` column.
 - **$\lambda$ for A15:** chosen per configuration (task, qubits, training size) on seed 0; ties go to the smallest $\lambda$ (closest to plain end-to-end training).
@@ -32,7 +161,7 @@ Recorded after E1 and before E2 was run. Neither changes how E1 is analysed.
 - **Slice sizes per class** (Section 4.4) fixed as implemented.
 - **Reproduction check passed:** the new code reproduces 36/36 per-seed values of the Study 1 sweep (Spoofing, 2 qubits, 10 rows, seeds 0–8: fixed VQC, QMeL + frozen VQC, end-to-end, QMeL + fidelity).
 
-# 0c. Changes from v0.2
+# 0h. Changes from v0.2
 
 - **Four research questions** instead of five.
 - **Kernel–target alignment (KTA)** added as a third, supplementary training objective. The QMeL ↔ KTA relation is stated exactly (Section 5.2).
@@ -113,6 +242,7 @@ Notation: $D_{\mathrm{HS}} = \mathrm{Tr}[(\rho-\sigma)^2]$, following Lloyd et a
 | **Environment-sensitive** | `Time_To_Live`, `HTTPS`, `IAT` | TTL: OS and network path of the lab machines. HTTPS: the lab's benign traffic mix. IAT: capture timing. | kept in the primary set, removed in a sensitivity set |
 
 **Evidence so far** (pilot task files, stump macro-F1 on validation):
+
 - **None of the environment-sensitive features reaches 0.90 alone:** `Time_To_Live` 0.49 (Recon) / 0.54 (Spoofing); `HTTPS` 0.73 / 0.61; `IAT` 0.56 / 0.63.
 - **Together they still mattered:** in the pilot, removing TTL and HTTPS erased the only QMeL-alone lead.
 - This is why they are tested by **ablation**, not removed by rule.
@@ -271,6 +401,12 @@ All use the same rows and $n$ features, and are tuned on validation only. Random
   - the seeds share test examples, so seed variation does not measure uncertainty about unseen networks. The ToN replication addresses that.
 
 **Pre-specified comparisons:**
+
+> **Editorial note (v1.4, documentation only, no result changes):** the analysis (`analysis/summarise.py`) and all
+> result reports label the same pairs differently, and those labels are used in the reports and the paper:
+> analysis P1 = A12 − A3 and P2 = A6 − A12, A9 − A12 (both from row P3 below); analysis P3 = A4, A7, A13 − A1 and
+> A5, A8, A14 − A2 (rows P1 and P2 below); P4–P7 are the same. Every pair below is tested; only the labels differ.
+
 
 | | Comparison | Question |
 |---|---|---|
