@@ -1,0 +1,39 @@
+{
+  "name": "E12_cic_budget",
+  "dataset": "CIC-IoT-2023",
+  "task_dir": "data/prepared/cic/tasks/F2",
+  "purpose": "E12 on CIC (v1.7, post-hoc): equal-budget control. End-to-end VQC trained for 900 steps on the 8 non-pooled E1 tasks, 10 seeds, to compare with QMeL-FT (300 + 600 steps).",
+  "tasks": [
+    "DDoS_vs_Benign",
+    "DoS_vs_Benign",
+    "Mirai_vs_Benign",
+    "Recon_vs_Benign",
+    "Spoofing_vs_Benign",
+    "BruteForce_vs_Benign",
+    "Web_vs_Benign",
+    "Families8"
+  ],
+  "qubits": [
+    4
+  ],
+  "n_train": [
+    200
+  ],
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "arms": [
+    "A12x900"
+  ],
+  "classical": [],
+  "settings": {}
+}

@@ -1,7 +1,31 @@
 ---
-title: "Research protocol v1.6 (v1.0 frozen for E1 on 2026-12-15; amendments in Section 0): Learning Quantum Representations for Network Intrusion Detection"
+title: "Research protocol v1.7 (v1.0 frozen for E1 on 2026-12-15; amendments in Section 0): Learning Quantum Representations for Network Intrusion Detection"
 subtitle: "Target: International Journal of Information Security (IJIS). Status: FROZEN after the timing pilot; any later change is recorded in Section 0 with its date and reason."
 ---
+
+# 0-A. Addendum v1.7 (2026-12-28): E17, QMeL-FT encodings read by the QSVM and the fidelity rule
+
+Written before any E17 result was produced, but after all E1–E14 results were known: **post-hoc**. Section 0 (v1.6)
+is unchanged.
+
+- **Gap.** The fine-tuned encoding was only ever read by the VQC it was trained with (A10, A11). The end-to-end
+  encoding was also read by the fidelity rule and the QSVM (A13, A14). E17 closes this asymmetry.
+- **No training.** The encodings saved by E1, E3 and E14 are loaded, the VQC readout is discarded, and the standard
+  QSVM (same rows, same C grid, C chosen on validation) or fidelity rule is applied.
+- **New arms.** A17 HS-QMeL-FT + QSVM; A18 normalised QMeL-FT + QSVM; A19 and A20 the same with the fidelity rule.
+- **Why only the encoding is transferred.** A circuit applied after the encoding cancels in a fidelity kernel,
+  |⟨x|W†W|z⟩|² = |⟨x|z⟩|² (tested). So the QSVM receives an encoding fine-tuned by the VQC loss; nothing is trained
+  jointly with the SVM.
+- **Comparisons (fixed in advance).** VQC: A11−A9, A10−A6, A11−A3, A11−A12, A11−A10, A11−A12x900,
+  A10−A12x900. QSVM: A18−A8, A17−A5, A18−A2,
+  A18−A14, A18−A17. Fidelity: A20−A7, A19−A4, A20−A1, A20−A13, A20−A19. Metric: test macro-F1. Binary and multiclass
+  separate; Holm within each readout, at seed level and at task level.
+- **Verification.** A2, A5, A8 and A14 are recomputed first and must equal `metrics.csv`.
+- **Limits.** A17–A20 use encodings with 300 + 600 updates, A13/A14 with 600: not equal-budget.
+- **E12 on CIC (also v1.7, before any result).** The 900-step end-to-end control existed for ToN only. It is added
+  for all 9 CIC tasks and 10 seeds: `E12_cic_budget` (8 tasks, E1 settings) and `E12_cic_budget_pooled` (E14
+  sampling). Known beforehand: A11−A12 on CIC showed no reliable difference at 600 steps.
+- **Reporting rule.** The result is reported whichever way it falls. No further arm is added after E17.
 
 # 0. Methodological corrections and final experiments (v1.6, 2026-12-17)
 

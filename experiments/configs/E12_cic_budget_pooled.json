@@ -1,0 +1,35 @@
+{
+  "name": "E12_cic_budget_pooled",
+  "dataset": "CIC-IoT-2023",
+  "task_dir": "data/prepared/cic/tasks/F2",
+  "purpose": "E12 on CIC (v1.7, post-hoc): the same control for the pooled task, with the corrected E14 sampling, 10 seeds.",
+  "tasks": [
+    "AllAttacks_vs_Benign"
+  ],
+  "qubits": [
+    4
+  ],
+  "n_train": [
+    200
+  ],
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "arms": [
+    "A12x900"
+  ],
+  "classical": [],
+  "settings": {
+    "val_order": "family_interleave",
+    "train_stratify": true
+  }
+}

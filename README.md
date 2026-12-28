@@ -33,6 +33,13 @@ before the experiments run. Background in plain words: **[docs/lesson_01_states_
 | `analysis/geometry_within.py` | RQ3 post-hoc: geometry change vs F1 change against the fixed encoding, within tasks, per readout |
 | `analysis/task_level.py` | post-hoc: seed-level (registered) and task-level statistics side by side; objective × readout interactions; E12 merge |
 | `analysis/low_fpr.py` | post-hoc: recall at 0.1/0.5/1% FPR with achieved FPR, bootstrap intervals, partial AUC, unseen vs repeated attacks |
+| `analysis/audit_sampling.py` | v1.6 audit: family composition of every slice of multi-family classes, original vs corrected; identical vectors between slices |
+| `analysis/fs_discrete_diagnostic.py` | v1.6: feature ranking with one-hot columns as discrete vs as used (continuous) |
+| `analysis/costs.py` | v1.6: measured wall-clock cost per training strategy from the saved job timings |
+| `analysis/e14_compare.py` | v1.6: original vs corrected pooled task; builds merged (corrected) result folders |
+| `analysis/e15_security.py` | v1.6 E15: operating points with independent calibration, paired bootstrap, pooled detectors' family recall, unmatched inputs, prevalence |
+| `analysis/temporal_audit.py` | v1.6 E16 gate: temporal feasibility audit (data only) |
+| `qmelnids/oppoints.py` | conservative thresholds and weighted partial AUC (tested against brute force and scikit-learn) |
 | `analysis/overlap.py` | diagnostic: held-out rows identical to a training row in the selected features and after the angle transform |
 | `analysis/figures.py` | paper figures, drawn only from the tables the scripts above write |
 | `analysis/compare_conditions.py` | compares runs under different feature sets or masking, paired by task and seed |
@@ -159,19 +166,75 @@ python experiments/run.py --config experiments/configs/E12_ton_budget.json --wor
 python analysis/task_level.py --results results/E3_ton_main --ceiling-json data/prepared/ton/reports/ceiling_F2.json --sensitivity-exclude DDoS_vs_Normal --extra-runs results/E12_ton_budget
 ```
 
+## 6. Methodological corrections (PROTOCOL v1.6)
+
+**Phase 1 audit** (no training): family composition of every slice of the pooled tasks on the real task files;
+feature-selection diagnostic; measured training costs:
+
+```bash
+python analysis/audit_sampling.py --task-dirs data/prepared/cic/tasks/F2 data/prepared/ton/tasks/F2 --prepared data/prepared/cic data/prepared/ton --out results/audit
+python analysis/fs_discrete_diagnostic.py --prepared data/prepared/ton --out results/audit
+python analysis/costs.py --runs results/E1_cic_main results/E3_ton_main results/E12_ton_budget --out results/audit
+```
+
+**E14** (corrected pooled tasks; new result folders, originals untouched):
+
+```bash
+python experiments/run.py --config experiments/configs/E14_cic_allattacks.json --workers 8
+python experiments/run.py --config experiments/configs/E14_ton_allattacks.json --workers 8
+python experiments/run.py --config experiments/configs/E14v_cic_valonly.json --workers 8
+python experiments/run.py --config experiments/configs/E14v_ton_valonly.json --workers 8
+python experiments/run.py --config experiments/configs/E14s_E2_F1_original.json --workers 8
+python experiments/run.py --config experiments/configs/E14s_E2_F3_conservative.json --workers 8
+python experiments/run.py --config experiments/configs/E14s_E2m_mask_construction.json --workers 8
+python experiments/run.py --config experiments/configs/E14s_E2m_mask_environment.json --workers 8
+python experiments/run.py --config experiments/configs/E14s_E4_cic_qubits.json --workers 8
+python experiments/run.py --config experiments/configs/E14s_E5_cic_sizes.json --workers 8
+```
+
+E14 comparison, then the merged (corrected) benchmark analyses:
+
+```bash
+python analysis/e14_compare.py --orig results/E1_cic_main --corrected results/E14_cic_allattacks --valonly results/E14v_cic_valonly --task AllAttacks_vs_Benign --task-dir data/prepared/cic/tasks/F2 --merged-out results/E1_cic_main_E14corrected
+python analysis/e14_compare.py --orig results/E3_ton_main --corrected results/E14_ton_allattacks --valonly results/E14v_ton_valonly --task AllAttacks_vs_Normal --task-dir data/prepared/ton/tasks/F2 --merged-out results/E3_ton_main_E14corrected --extra-orig results/E12_ton_budget
+```
+
+**E15** (low-FPR security evaluation; saved scores only) and the **E16 feasibility audit** (data only):
+
+```bash
+python analysis/e15_security.py --dataset cic --main-run results/E1_cic_main --pooled-run results/E14_cic_allattacks --task-dir data/prepared/cic/tasks/F2 --ceiling-json data/prepared/cic/reports/ceiling_F2.json --out results/E15_cic
+python analysis/e15_security.py --dataset ton --main-run results/E3_ton_main --pooled-run results/E14_ton_allattacks --task-dir data/prepared/ton/tasks/F2 --ceiling-json data/prepared/ton/reports/ceiling_F2.json --out results/E15_ton
+python analysis/temporal_audit.py --prepared data/prepared/ton --data data/raw/Ton_IoT --out results/E16_audit
+```
+
 `results/` and all `.csv` files are not committed (`.gitignore`). To keep a printed analysis in the repository,
 add `| tee posthoc_outputs/<name>.txt` to its command; the v1.5 outputs are in `posthoc_outputs/1–7_*.txt`.
+
+## 7. Final experiments (PROTOCOL v1.7): E12 on CIC and E17
+
+E12 on CIC trains the end-to-end VQC for 900 steps (90 trainings). E17 trains nothing: it reads the saved QMeL-FT
+encodings with the QSVM and the fidelity rule, and stops if the original QSVM numbers are not reproduced.
+
+```bash
+python experiments/run.py --config experiments/configs/E12_cic_budget.json --workers 4
+python experiments/run.py --config experiments/configs/E12_cic_budget_pooled.json --workers 4
+python analysis/ft_qsvm.py --main-run results/E1_cic_main --pooled-run results/E14_cic_allattacks --budget-runs results/E12_cic_budget results/E12_cic_budget_pooled --out results/E17_cic
+python analysis/ft_qsvm.py --main-run results/E3_ton_main --pooled-run results/E14_ton_allattacks --budget-runs results/E12_ton_budget --out results/E17_ton
+```
 
 ## Documentation
 
 | File | Content |
 |---|---|
 | [docs/PROJECT_RECORD.md](docs/PROJECT_RECORD.md) | **the full record: what was done, why, how it was verified, limits, open decisions** |
-| [PROTOCOL.md](PROTOCOL.md) | the research protocol (v1.5) with every dated amendment in Section 0 |
+| [PROTOCOL.md](PROTOCOL.md) | the research protocol (v1.6) with every dated amendment in Section 0 |
 | `docs/E0_data_audit.md`, `docs/E0_ton_inventory.md` | data audits: CIC-IoT-2023 and ToN-IoT (inventory, cleaning, verification, tasks, ceiling rule) |
 | `docs/E1_results.md`, `E2_results.md`, `E4_results.md`, `E5_results.md` | CIC experiments: main benchmark, lab artefacts, qubits, training size |
 | `docs/E3_results.md`, `E6_E7_results.md` | ToN experiments: replication, qubits and training size |
 | `docs/matched_diagnostic.md` | new vs repeated test rows (both datasets) |
+| `docs/METHODOLOGICAL_REVIEW.md` | v1.6: every reviewed issue, its verification against the code, verdict and correction |
+| `docs/E14_sampling_corrections.md` | v1.6: the pooled-task sampling corrections (results pending until run) |
+| `docs/E15_low_fpr_security.md`, `docs/E16_temporal_robustness.md` | v1.6 E15 and E16 (methods; results pending until run) |
 | `docs/posthoc_v15_results.md` | post-hoc analyses: within-task geometry, task-level statistics, interactions, E12, low FPR |
 | `docs/lesson_01_states_fidelity_qmel.md` | background in plain words |
 | `docs/paper/draft_CIC.md` | paper draft (CIC part) |

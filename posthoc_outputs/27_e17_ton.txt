@@ -1,0 +1,92 @@
+  Backdoor_vs_Normal: done
+  DDoS_vs_Normal: done
+  DoS_vs_Normal: done
+  Injection_vs_Normal: done
+  MITM_vs_Normal: done
+  Password_vs_Normal: done
+  Scanning_vs_Normal: done
+  XSS_vs_Normal: done
+  Types9: done
+[check] E3_ton_main: 360 original QSVM results recomputed; largest difference 0.0e+00
+  AllAttacks_vs_Normal: done
+[check] E14_ton_allattacks: 40 original QSVM results recomputed; largest difference 0.0e+00
+[budget] E12_ton_budget: 90 A12x900 results for 9 tasks
+
+=== Test macro-F1 (mean over seeds; pooled task from E14) ===
+task                           arm  AllAttacks_vs_Normal  Backdoor_vs_Normal  DDoS_vs_Normal  DoS_vs_Normal  Injection_vs_Normal  MITM_vs_Normal  Password_vs_Normal  Scanning_vs_Normal  Types9  XSS_vs_Normal   MEAN
+model                                                                                                                                                                                                                 
+A1                fixed + fidelity                 0.740               0.911           0.908          0.788                0.719           0.478               0.639               0.777   0.403          0.841  0.720
+A2                    fixed + QSVM                 0.778               0.942           0.958          0.855                0.912           0.802               0.929               0.919   0.669          0.965  0.873
+A3                     fixed + VQC                 0.754               0.904           0.871          0.800                0.841           0.670               0.857               0.815   0.374          0.880  0.776
+A4              HS-QMeL + fidelity                 0.761               0.914           0.908          0.804                0.854           0.683               0.860               0.777   0.439          0.882  0.788
+A5                  HS-QMeL + QSVM                 0.808               0.912           0.909          0.850                0.911           0.780               0.910               0.777   0.793          0.929  0.858
+A6          HS-QMeL + VQC (frozen)                 0.761               0.914           0.907          0.851                0.877           0.738               0.883               0.777   0.384          0.901  0.799
+A7           norm. QMeL + fidelity                 0.762               0.947           0.954          0.822                0.857           0.779               0.880               0.903   0.509          0.920  0.833
+A8               norm. QMeL + QSVM                 0.848               0.944           0.970          0.862                0.937           0.877               0.960               0.941   0.845          0.970  0.915
+A9       norm. QMeL + VQC (frozen)                 0.765               0.878           0.887          0.857                0.865           0.723               0.903               0.839   0.386          0.934  0.804
+A10               HS-QMeL-FT + VQC                 0.785               0.930           0.923          0.859                0.895           0.774               0.914               0.904   0.481          0.940  0.840
+A11            norm. QMeL-FT + VQC                 0.787               0.939           0.947          0.860                0.906           0.809               0.934               0.908   0.478          0.942  0.851
+A12               end-to-end + VQC                 0.784               0.937           0.936          0.856                0.887           0.722               0.903               0.905   0.431          0.932  0.829
+A12x900       end-to-end 900 + VQC                 0.783               0.938           0.944          0.858                0.889           0.764               0.910               0.907   0.434          0.934  0.836
+A13          end-to-end + fidelity                 0.751               0.909           0.914          0.790                0.837           0.596               0.834               0.830   0.401          0.876  0.774
+A14              end-to-end + QSVM                 0.793               0.940           0.966          0.856                0.918           0.842               0.940               0.928   0.698          0.965  0.885
+A17              HS-QMeL-FT + QSVM                 0.816               0.938           0.948          0.859                0.927           0.849               0.947               0.933   0.820          0.964  0.900
+A18           norm. QMeL-FT + QSVM                 0.830               0.944           0.966          0.873                0.935           0.879               0.952               0.940   0.832          0.967  0.912
+A19          HS-QMeL-FT + fidelity                 0.759               0.911           0.916          0.812                0.854           0.686               0.858               0.824   0.446          0.894  0.796
+A20       norm. QMeL-FT + fidelity                 0.755               0.934           0.937          0.811                0.860           0.753               0.871               0.857   0.458          0.911  0.815
+RBF-SVM                    RBF-SVM                 0.791               0.946           0.965          0.855                0.920           0.838               0.950               0.921   0.683          0.966  0.883
+RF                   random forest                 0.933               0.966           0.974          0.979                0.976           0.886               0.985               0.955   0.883          0.972  0.951
+
+=== VQC readout, binary tasks ===
+id                                            comparison  mean_diff  median_pair_diff tasks_better pairs_better  p_seed  p_task  p_seed_holm  p_task_holm
+V1 norm. QMeL-FT + VQC  minus  norm. QMeL + VQC (frozen)     0.0422            0.0326          9/9        83/90  0.0000  0.0039       0.0000       0.0273
+V2       HS-QMeL-FT + VQC  minus  HS-QMeL + VQC (frozen)     0.0350            0.0251          9/9        81/90  0.0000  0.0039       0.0000       0.0273
+V3               norm. QMeL-FT + VQC  minus  fixed + VQC     0.0711            0.0670          9/9        87/90  0.0000  0.0039       0.0000       0.0273
+V4          norm. QMeL-FT + VQC  minus  end-to-end + VQC     0.0188            0.0115          9/9        69/90  0.0000  0.0039       0.0000       0.0273
+V5          norm. QMeL-FT + VQC  minus  HS-QMeL-FT + VQC     0.0119            0.0105          9/9        62/90  0.0000  0.0039       0.0000       0.0273
+V6      norm. QMeL-FT + VQC  minus  end-to-end 900 + VQC     0.0115            0.0067          9/9        61/90  0.0000  0.0039       0.0000       0.0273
+V7         HS-QMeL-FT + VQC  minus  end-to-end 900 + VQC    -0.0004           -0.0003          6/9        44/90  0.5793  0.7344       0.5793       0.7344
+
+=== QSVM readout, binary tasks ===
+id                                     comparison  mean_diff  median_pair_diff tasks_better pairs_better  p_seed  p_task  p_seed_holm  p_task_holm
+Q1 norm. QMeL-FT + QSVM  minus  norm. QMeL + QSVM    -0.0023           -0.0026          3/9        35/90  0.0076  0.3008       0.0076       0.3008
+Q2       HS-QMeL-FT + QSVM  minus  HS-QMeL + QSVM     0.0438            0.0255          9/9        82/90  0.0000  0.0039       0.0000       0.0195
+Q3      norm. QMeL-FT + QSVM  minus  fixed + QSVM     0.0252            0.0151          9/9        78/90  0.0000  0.0039       0.0000       0.0195
+Q4 norm. QMeL-FT + QSVM  minus  end-to-end + QSVM     0.0152            0.0104          8/9        69/90  0.0000  0.0078       0.0000       0.0195
+Q5 norm. QMeL-FT + QSVM  minus  HS-QMeL-FT + QSVM     0.0118            0.0093          9/9        65/90  0.0000  0.0039       0.0000       0.0195
+
+=== Fidelity readout, binary tasks ===
+id                                             comparison  mean_diff  median_pair_diff tasks_better pairs_better  p_seed  p_task  p_seed_holm  p_task_holm
+F1 norm. QMeL-FT + fidelity  minus  norm. QMeL + fidelity    -0.0149           -0.0113          1/9        29/90  0.0000  0.0078       0.0000       0.0234
+F2       HS-QMeL-FT + fidelity  minus  HS-QMeL + fidelity     0.0078            0.0025          5/9        52/90  0.0242  0.1641       0.0242       0.1641
+F3      norm. QMeL-FT + fidelity  minus  fixed + fidelity     0.0986            0.0601          9/9        79/90  0.0000  0.0039       0.0000       0.0195
+F4 norm. QMeL-FT + fidelity  minus  end-to-end + fidelity     0.0390            0.0216          9/9        76/90  0.0000  0.0039       0.0000       0.0195
+F5 norm. QMeL-FT + fidelity  minus  HS-QMeL-FT + fidelity     0.0194            0.0117          7/9        59/90  0.0000  0.0195       0.0001       0.0391
+
+=== VQC readout, multiclass tasks ===
+id                                            comparison  mean_diff  median_pair_diff tasks_better pairs_better  p_seed  p_task  p_seed_holm  p_task_holm
+V1 norm. QMeL-FT + VQC  minus  norm. QMeL + VQC (frozen)     0.0917            0.0971          1/1        10/10  0.0020     NaN       0.0137          NaN
+V2       HS-QMeL-FT + VQC  minus  HS-QMeL + VQC (frozen)     0.0967            0.0876          1/1        10/10  0.0020     NaN       0.0137          NaN
+V3               norm. QMeL-FT + VQC  minus  fixed + VQC     0.1034            0.0957          1/1         9/10  0.0039     NaN       0.0156          NaN
+V4          norm. QMeL-FT + VQC  minus  end-to-end + VQC     0.0466            0.0379          1/1         9/10  0.0098     NaN       0.0293          NaN
+V5          norm. QMeL-FT + VQC  minus  HS-QMeL-FT + VQC    -0.0032           -0.0112          0/1         4/10  1.0000     NaN       1.0000          NaN
+V6      norm. QMeL-FT + VQC  minus  end-to-end 900 + VQC     0.0435            0.0328          1/1        10/10  0.0020     NaN       0.0137          NaN
+V7         HS-QMeL-FT + VQC  minus  end-to-end 900 + VQC     0.0467            0.0347          1/1         9/10  0.0098     NaN       0.0293          NaN
+
+=== QSVM readout, multiclass tasks ===
+id                                     comparison  mean_diff  median_pair_diff tasks_better pairs_better  p_seed  p_task  p_seed_holm  p_task_holm
+Q1 norm. QMeL-FT + QSVM  minus  norm. QMeL + QSVM    -0.0128           -0.0091          0/1         0/10  0.0020     NaN       0.0098          NaN
+Q2       HS-QMeL-FT + QSVM  minus  HS-QMeL + QSVM     0.0264            0.0202          1/1         8/10  0.0098     NaN       0.0195          NaN
+Q3      norm. QMeL-FT + QSVM  minus  fixed + QSVM     0.1628            0.1640          1/1        10/10  0.0020     NaN       0.0098          NaN
+Q4 norm. QMeL-FT + QSVM  minus  end-to-end + QSVM     0.1344            0.1456          1/1        10/10  0.0020     NaN       0.0098          NaN
+Q5 norm. QMeL-FT + QSVM  minus  HS-QMeL-FT + QSVM     0.0126            0.0120          1/1         8/10  0.0098     NaN       0.0195          NaN
+
+=== Fidelity readout, multiclass tasks ===
+id                                             comparison  mean_diff  median_pair_diff tasks_better pairs_better  p_seed  p_task  p_seed_holm  p_task_holm
+F1 norm. QMeL-FT + fidelity  minus  norm. QMeL + fidelity    -0.0513           -0.0507          0/1         0/10  0.0020     NaN       0.0098          NaN
+F2       HS-QMeL-FT + fidelity  minus  HS-QMeL + fidelity     0.0074            0.0093          1/1         7/10  0.3750     NaN       0.6445          NaN
+F3      norm. QMeL-FT + fidelity  minus  fixed + fidelity     0.0547            0.0485          1/1         9/10  0.0098     NaN       0.0391          NaN
+F4 norm. QMeL-FT + fidelity  minus  end-to-end + fidelity     0.0571            0.0433          1/1         8/10  0.0098     NaN       0.0391          NaN
+F5 norm. QMeL-FT + fidelity  minus  HS-QMeL-FT + fidelity     0.0115            0.0051          1/1         6/10  0.3223     NaN       0.6445          NaN
+
+[written] results/E17_ton/macro_f1_long.csv, table_macro_f1.csv, comparisons.csv

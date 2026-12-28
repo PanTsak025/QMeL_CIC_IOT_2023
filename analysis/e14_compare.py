@@ -120,7 +120,9 @@ def main():
         C = pd.DataFrame(comp)
         C.to_csv(os.path.join(out, "e14_family_composition.csv"), index=False)
         att = C[C["class"] == "1"]
-        T = att.pivot_table(index=["slice", "family"], columns="version", values="n", aggfunc="mean").round(2)
+        # a family absent from a seed's subset has no row: count it as 0 before averaging over seeds
+        full = att.pivot_table(index=["version", "slice", "seed"], columns="family", values="n", aggfunc="sum").fillna(0)
+        T = full.groupby(level=["version", "slice"]).mean().stack().unstack("version").round(2)
         print("\n=== attack-class family composition (mean over seeds) ===")
         print(T.to_string())
 

@@ -2,8 +2,8 @@
 
 An independent review of the repository raised the issues below. Each was checked against the code; the code used for
 E1–E12 is identical to the repository version checked here (compared file by file). Counts that depend on the real
-task files are confirmed by `analysis/audit_sampling.py` on the prepared data, run locally. Until that output exists,
-the "on the real files" lines are marked **pending**; the code-level verification does not depend on them.
+task files were confirmed by `analysis/audit_sampling.py`, `fs_discrete_diagnostic.py` and `costs.py` on the real
+data (`posthoc_outputs/8`–`10`, 2026-12-17); every count below that depends on them is from those outputs.
 
 Verdicts: **confirmed**, **partially confirmed** (confirmed with a narrower scope), **rejected**.
 
@@ -26,7 +26,8 @@ Verdicts: **confirmed**, **partially confirmed** (confirmed with a narrower scop
   - By construction, the first 200 attack validation rows are CIC DDoS 72 + DoS 72 + Mirai 56, and ToN backdoor
     63 + DDoS 63 + DoS 63 + injection 11. These are exactly the reviewer's numbers, reproduced by
     `tests/test_sampling.py::test_cic_original_first_200_matches_review` and `::test_interleave_...`.
-  - On the real files: **pending** (`audit_sampling.py`).
+  - **On the real files: confirmed exactly** (`posthoc_outputs/8_audit_sampling.txt`). Only the two pooled tasks have a
+    multi-family class (Labels34 included in the check).
 - **Scope (narrower than the observation).** Only two things use the first 200 rows:
   1. QMeL / KTA checkpoint selection (`train_encoding`): the encodings of A4–A11 (and K1–K3, which were not run);
   2. the geometry measurements.
@@ -66,8 +67,8 @@ Verdicts: **confirmed**, **partially confirmed** (confirmed with a narrower scop
 
   E6 and E7 do not contain the pooled task, so they are not affected. E12 (A12x900) does not use QMeL; its
   comparison with A10/A11 on the pooled task is affected through A10/A11.
-- **Impact on conclusions.** Unknown until E14. The pooled task is 1 of 5 CIC and 1 of 9 ToN binary comparison tasks.
-  Every pooled comparison is also reported without it (sensitivity analysis).
+- **Impact on conclusions (E14, `docs/E14_sampling_corrections.md` §6.5).** No registered conclusion changes direction.
+  Pooled-task geometry levels were strongly biased; the orderings between representations were not.
 
 ## A.2 ToN pooled training subset under-represents backdoor and MITM — **confirmed for ToN; partially confirmed (random variation only) for CIC**
 
@@ -81,8 +82,10 @@ Verdicts: **confirmed**, **partially confirmed** (confirmed with a narrower scop
     expected composition is proportional to the candidates: backdoor 200 · 218/15,320 = 2.85; MITM 1.33.
   - P(no MITM in a seed) = C(15,218, 200)/C(15,320, 200) ≈ 0.26, so about 2–3 of 10 seeds are expected to have none.
 - **Independent verification.**
-  - Confirmed by code. The per-seed counts are reproduced from the task file by `audit_sampling.py`; on the real
-    files: **pending**.
+  - Confirmed by code and on the real files (`posthoc_outputs/8_audit_sampling.txt`):
+    - original training: backdoor 2.5 per seed (minimum 1); MITM 1.5, **absent in 2 of 10 seeds**;
+    - selection pools balanced: CIC 715 per family, ToN 625 per type;
+    - no validation or test row identical to a training candidate in any task.
   - **CIC:** every family fills its share (2,858 × 7 = 20,006 candidates, as printed by `ceiling.py`:
     "20000/20006"). The draw is therefore unbiased in expectation, with only sampling variation (about 28.6 ± 4.9
     per family). This is a weaker issue than ToN's.
@@ -162,8 +165,9 @@ Verdicts: **confirmed**, **partially confirmed** (confirmed with a narrower scop
 - **One-hot columns.** `mutual_info_classif` is called without `discrete_features`, so the ToN one-hot columns are
   estimated as continuous. A synthetic check earlier gave estimates close to the exact discrete MI.
 - **Diagnostic.** `analysis/fs_discrete_diagnostic.py` rebuilds every ToN selection pool, verifies the rebuild
-  reproduces the stored ranking, and reruns it with the one-hot columns declared discrete. On real data: **pending**.
-  On synthetic data the top-4 sets differed in 5 of 10 tasks, so the real-data result matters.
+  reproduces the stored ranking, and reruns it with the one-hot columns declared discrete. **On real data
+  (`9_fs_diagnostic.txt`): the rebuild reproduces every stored ranking. The top-4 features are identical in all
+  10 ToN tasks, and the top 8 share 7–8 features. No material effect; no rerun.**
 
 ## 6.5 Learning curves — **confirmed; two further confounds found**
 
@@ -189,7 +193,11 @@ scaling.
 
 E12 matches optimisation **steps** (A11 = 300 QMeL + 600 fine-tuning; A12x900 = 900), not compute. A full-batch
 QMeL step costs differently from a 32-row VQC step. `analysis/costs.py` reports the measured wall-clock time per arm
-from the saved job timings (on real data: **pending**).
+from the saved job timings. **On real data (`10_costs.txt`, ToN):**
+  - A11 (300 QMeL + 600 fine-tuning steps) takes a median 48.2 s per job, against 33.5 s for A12x900, a ratio of
+    1.36 (IQR 1.23–1.53);
+  - 300 full-batch QMeL steps take about 26 s;
+  - matched steps therefore give A11 about a third more compute.
 
 ## 6.8 Dataset cleaning and generalisation — **confirmed (documentation)**
 
@@ -217,7 +225,7 @@ from the saved job timings (on real data: **pending**).
 | 6.1 task-level inference | confirmed; one wrong statement | analyses | corrected wording; sensitivity without the pooled task |
 | 6.2 mathematical wording | definitions confirmed; wording to correct | documents | corrected |
 | 6.3 parameter matching | confirmed; documentation wrong | documents | corrected |
-| 6.4 feature selection naming / one-hot MI | confirmed | E1–E7 (description); impact pending | diagnostic |
+| 6.4 feature selection naming / one-hot MI | confirmed | E1–E7 (description only): top-4 identical in all 10 ToN tasks | wording corrected; no rerun |
 | 6.5 learning-curve confounds | confirmed + 2 found | E5, E7 interpretation | documented |
 | 6.6 joint feature–qubit scaling | confirmed | E4, E6 interpretation | documented |
 | 6.7 budget = steps, not compute | confirmed | E12 interpretation | costs measured |
