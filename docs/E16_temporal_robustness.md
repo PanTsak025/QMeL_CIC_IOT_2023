@@ -1,6 +1,10 @@
 # E16 — temporal robustness (ToN-IoT; PROTOCOL v1.6, §0.3)
 
-**Status: feasibility audit implemented and tested on synthetic data; real-data audit PENDING.** No model is trained
+> **NOT RUN (decision of 2026-12-28).** Neither the feasibility audit nor E16 was run. The evaluation was closed with E17.
+> The missing temporal test is stated as a limitation in `FINAL_RESULTS.md`; no temporal claim is made. The design below is
+> kept as a record.
+
+**Status: feasibility audit implemented and tested on synthetic data; real-data audit not run.** No model is trained
 before the audit's eligibility decision. If no type is eligible, or the partitions do not differ in a meaningful way,
 E16 stops and this document records the limitation.
 
@@ -36,4 +40,4 @@ E16 stops and this document records the limitation.
 - **Reference:** a matched random split of the same eligible records with the same partition sizes.
 - **Wording:** descriptive. No claim of deployment generalisation, transfer or zero-day detection.
 
-## Results — PENDING
+## Results — none (not run)

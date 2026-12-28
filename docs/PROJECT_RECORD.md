@@ -1,5 +1,8 @@
 # Project record — Learning quantum representations for network intrusion detection
 
+> **Update 2026-12-28:** E14, E15, E17 and the CIC budget control are complete. `FINAL_RESULTS.md` is the current
+> summary; where this record differs on the pooled tasks or on QMeL-FT, `FINAL_RESULTS.md` applies.
+
 **Status: all computation for the paper is finished, including the post-hoc analyses of v1.5 (2026-12-17).** This document tells the whole project in
 order:
 
@@ -366,7 +369,8 @@ on new inputs. The quantum models are competitive with small classical models an
    49 parameters with 8 hidden units (binary), 47 (8 classes) and 51 (9 classes), both with 3 hidden units. It fails
    on 9 classes, where P7 against it is not meaningful. **[corrected v1.6:** earlier text said 26 parameters, which is
    the encoding alone**]**.
-7. KTA as a training objective was not run (E11). The budget control was run on ToN only, post-hoc.
+7. KTA as a training objective was not run (E11). The budget control is post-hoc (ToN in v1.5, CIC in v1.7).
+   No temporal test was run (E16).
 8. The v1.5 analyses are post-hoc. The registered results are reported first and unchanged.
 9. With 5 (CIC) or 9 (ToN) binary tasks, task-level tests have little power; across-task agreement and intervals are
    reported instead.

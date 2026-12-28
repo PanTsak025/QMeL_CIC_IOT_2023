@@ -25,6 +25,8 @@ is unchanged.
 - **E12 on CIC (also v1.7, before any result).** The 900-step end-to-end control existed for ToN only. It is added
   for all 9 CIC tasks and 10 seeds: `E12_cic_budget` (8 tasks, E1 settings) and `E12_cic_budget_pooled` (E14
   sampling). Known beforehand: A11−A12 on CIC showed no reliable difference at 600 steps.
+- **Status (2026-12-28).** E15, E17 and E12 on CIC are complete. E16 was not run (limitation). The evaluation is
+  closed; see `docs/FINAL_RESULTS.md`.
 - **Reporting rule.** The result is reported whichever way it falls. No further arm is added after E17.
 
 # 0. Methodological corrections and final experiments (v1.6, 2026-12-17)

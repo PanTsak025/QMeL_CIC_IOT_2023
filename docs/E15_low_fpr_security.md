@@ -1,6 +1,6 @@
 # E15 — extended low-false-alarm security evaluation (PROTOCOL v1.6, §0.2)
 
-**Status: implemented and tested; results PENDING** (`analysis/e15_security.py` on the real saved scores). No
+**Status: implemented and tested; run on the real scores; results below** (`analysis/e15_security.py` on the real saved scores). No
 number is filled in before the outputs exist.
 
 ## Question
@@ -75,4 +75,37 @@ strong classical models (RF, RF-all), compared on identical rows.
 | `e15_family_recall_*.csv`, `e15_family_paired.csv` | pooled detectors |
 | `e15_input_groups_*.csv` | unmatched vs matched input representations |
 
-## Results — PENDING
+## Results (outputs inspected 2026-12-28)
+
+Files: `posthoc_outputs/23_e15_cic.txt`, `24_e15_ton.txt`. **Checks passed:** macro-F1 rebuilt from the saved scores
+equals `metrics.csv` (difference 0.0); the input groups sum to the attack rows in every case; 2,000 replicates (500
+for the partial AUC).
+
+**Primary endpoint, partial AUC (FPR ≤ 1%): mean difference (tasks positive; task × seed pairs positive)**
+
+| Comparison | CIC floods (3) | CIC families (4) | CIC pooled | ToN types (8) | ToN pooled |
+|---|---|---|---|---|---|
+| L1 A7 − A1 | +0.089 (3/3; 26/30) | +0.008 (2/4; 23/40) | +0.164 (10/10) | +0.033 (7/8; 67/80) | +0.132 (10/10) |
+| L2 A7 − A4 | +0.064 (2/3; 21/30) | +0.004 (1/4; 20/40) | +0.150 (10/10) | +0.059 (6/8; 64/80) | +0.022 (7/10) |
+| L3 A7 − RBF-mean | +0.015 (2/3; 20/30) | +0.017 (4/4; 35/40) | +0.073 (8/10) | +0.009 (3/8; 41/80) | +0.035 (10/10) |
+| L4 A7 − RF | −0.057 (1/3; 9/30) | −0.112 (0/4; 0/40) | −0.019 (3/10) | −0.182 (1/8; 7/80) | −0.083 (1/10) |
+| L5 A7 − RF-all | −0.100 (0/3; 3/30) | −0.098 (0/4; 1/40) | −0.053 (0/10) | −0.229 (0/8; 1/80) | −0.163 (0/10) |
+| L6 A8 − A2 | −0.006 (1/3; 16/30) | −0.014 (1/4; 8/40) | −0.028 (4/10) | +0.048 (7/8; 49/80) | −0.022 (2/10) |
+| L7 A12 − A3 | +0.153 (2/3; 23/30) | +0.038 (3/4; 29/40) | +0.031 (6/10) | +0.016 (6/8; 52/80) | +0.076 (9/10) |
+| L8 A11 − A12 | +0.030 (2/3; 22/30) | −0.014 (1/4; 13/40) | +0.035 (7/10) | +0.027 (5/8; 56/80) | +0.018 (4/10) |
+
+Every comparison has Holm p ≤ 0.044. **These p-values must be read with care:** the bootstrap resamples test rows and
+keeps the ten trained models fixed, so it says that a difference would persist on other rows from the same capture, not
+that it would persist after retraining. Where the pair counts are near one half (L6 on the CIC floods, L3 on ToN types,
+L8 on ToN pooled) the direction is not stable and no claim is made.
+
+**Reading**
+- Normalised QMeL helps the fidelity rule at low false-alarm rates, clearly for the pooled tasks and the ToN types.
+- The random forest is ahead of the best similarity-based quantum model in every group.
+- The QSVM is weak here on ToN (partial AUC 0.590 fixed, 0.630 with normalised QMeL), although it has the best F1.
+- Pooled detectors catch mostly volumetric attacks on CIC: at a 1% target, 84% of QMeL-FT detections and 85% of A7
+  detections are DDoS, DoS or Mirai; web and brute force stay below 8% for both.
+- Matched rows are caught far more often than unmatched rows on the CIC pooled task (A11 90% vs 35%; RF 95% vs 36%).
+  Repeated feature vectors therefore raise the recall of every model, quantum and classical.
+- The corrected and the original pooled sampling agree in direction for the CIC pooled task (L1–L8). On ToN, L3 changes
+  sign (−0.003 original, +0.035 corrected) and L6 is near zero in the original.

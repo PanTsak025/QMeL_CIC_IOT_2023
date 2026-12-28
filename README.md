@@ -234,7 +234,8 @@ python analysis/ft_qsvm.py --main-run results/E3_ton_main --pooled-run results/E
 | `docs/matched_diagnostic.md` | new vs repeated test rows (both datasets) |
 | `docs/METHODOLOGICAL_REVIEW.md` | v1.6: every reviewed issue, its verification against the code, verdict and correction |
 | `docs/E14_sampling_corrections.md` | v1.6: the pooled-task sampling corrections (results pending until run) |
-| `docs/E15_low_fpr_security.md`, `docs/E16_temporal_robustness.md` | v1.6 E15 and E16 (methods; results pending until run) |
+| **`docs/FINAL_RESULTS.md`** | **start here: final tables, QMeL-FT results and the list of supported and unsupported claims** |
+| `docs/E15_low_fpr_security.md`, `docs/E16_temporal_robustness.md` | v1.6 E15 and E16 (E15: methods and results; E16: design only, not run) |
 | `docs/posthoc_v15_results.md` | post-hoc analyses: within-task geometry, task-level statistics, interactions, E12, low FPR |
 | `docs/lesson_01_states_fidelity_qmel.md` | background in plain words |
 | `docs/paper/draft_CIC.md` | paper draft (CIC part) |
