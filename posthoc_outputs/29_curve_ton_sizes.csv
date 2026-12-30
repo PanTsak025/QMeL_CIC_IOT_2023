@@ -1,0 +1,161 @@
+model,n_train,DDoS_vs_Normal,Password_vs_Normal,XSS_vs_Normal,source,Types9
+A1,25,0.905,0.645,0.801,curve_n_train_per_task_binary.csv,
+A1,50,0.906,0.643,0.815,curve_n_train_per_task_binary.csv,
+A1,100,0.907,0.647,0.817,curve_n_train_per_task_binary.csv,
+A1,200,0.908,0.643,0.84,curve_n_train_per_task_binary.csv,
+A1,400,0.908,0.649,0.834,curve_n_train_per_task_binary.csv,
+A1,800,0.908,0.654,0.841,curve_n_train_per_task_binary.csv,
+A12,25,0.932,0.881,0.92,curve_n_train_per_task_binary.csv,
+A12,50,0.94,0.888,0.922,curve_n_train_per_task_binary.csv,
+A12,100,0.928,0.896,0.924,curve_n_train_per_task_binary.csv,
+A12,200,0.94,0.902,0.935,curve_n_train_per_task_binary.csv,
+A12,400,0.928,0.898,0.93,curve_n_train_per_task_binary.csv,
+A12,800,0.944,0.9,0.932,curve_n_train_per_task_binary.csv,
+A14,25,0.938,0.882,0.919,curve_n_train_per_task_binary.csv,
+A14,50,0.947,0.911,0.937,curve_n_train_per_task_binary.csv,
+A14,100,0.95,0.921,0.946,curve_n_train_per_task_binary.csv,
+A14,200,0.964,0.94,0.958,curve_n_train_per_task_binary.csv,
+A14,400,0.973,0.939,0.959,curve_n_train_per_task_binary.csv,
+A14,800,0.971,0.947,0.971,curve_n_train_per_task_binary.csv,
+A2,25,0.925,0.885,0.927,curve_n_train_per_task_binary.csv,
+A2,50,0.941,0.911,0.942,curve_n_train_per_task_binary.csv,
+A2,100,0.949,0.924,0.947,curve_n_train_per_task_binary.csv,
+A2,200,0.961,0.93,0.965,curve_n_train_per_task_binary.csv,
+A2,400,0.969,0.937,0.975,curve_n_train_per_task_binary.csv,
+A2,800,0.973,0.945,0.978,curve_n_train_per_task_binary.csv,
+A3,25,0.849,0.841,0.87,curve_n_train_per_task_binary.csv,
+A3,50,0.86,0.857,0.866,curve_n_train_per_task_binary.csv,
+A3,100,0.875,0.861,0.883,curve_n_train_per_task_binary.csv,
+A3,200,0.88,0.853,0.875,curve_n_train_per_task_binary.csv,
+A3,400,0.873,0.85,0.857,curve_n_train_per_task_binary.csv,
+A3,800,0.878,0.855,0.862,curve_n_train_per_task_binary.csv,
+A7,25,0.94,0.875,0.893,curve_n_train_per_task_binary.csv,
+A7,50,0.941,0.877,0.906,curve_n_train_per_task_binary.csv,
+A7,100,0.951,0.881,0.912,curve_n_train_per_task_binary.csv,
+A7,200,0.953,0.884,0.924,curve_n_train_per_task_binary.csv,
+A7,400,0.954,0.89,0.927,curve_n_train_per_task_binary.csv,
+A7,800,0.952,0.891,0.922,curve_n_train_per_task_binary.csv,
+A8,25,0.938,0.902,0.926,curve_n_train_per_task_binary.csv,
+A8,50,0.949,0.945,0.949,curve_n_train_per_task_binary.csv,
+A8,100,0.961,0.953,0.96,curve_n_train_per_task_binary.csv,
+A8,200,0.973,0.959,0.969,curve_n_train_per_task_binary.csv,
+A8,400,0.974,0.972,0.977,curve_n_train_per_task_binary.csv,
+A8,800,0.978,0.979,0.982,curve_n_train_per_task_binary.csv,
+A9,25,0.883,0.882,0.916,curve_n_train_per_task_binary.csv,
+A9,50,0.871,0.889,0.912,curve_n_train_per_task_binary.csv,
+A9,100,0.876,0.91,0.922,curve_n_train_per_task_binary.csv,
+A9,200,0.91,0.91,0.932,curve_n_train_per_task_binary.csv,
+A9,400,0.892,0.923,0.921,curve_n_train_per_task_binary.csv,
+A9,800,0.882,0.922,0.94,curve_n_train_per_task_binary.csv,
+LogReg,25,0.906,0.815,0.835,curve_n_train_per_task_binary.csv,
+LogReg,50,0.908,0.836,0.836,curve_n_train_per_task_binary.csv,
+LogReg,100,0.909,0.829,0.832,curve_n_train_per_task_binary.csv,
+LogReg,200,0.909,0.835,0.835,curve_n_train_per_task_binary.csv,
+LogReg,400,0.907,0.842,0.832,curve_n_train_per_task_binary.csv,
+LogReg,800,0.907,0.844,0.829,curve_n_train_per_task_binary.csv,
+MLP-matched,25,0.921,0.91,0.928,curve_n_train_per_task_binary.csv,
+MLP-matched,50,0.943,0.944,0.948,curve_n_train_per_task_binary.csv,
+MLP-matched,100,0.956,0.968,0.957,curve_n_train_per_task_binary.csv,
+MLP-matched,200,0.967,0.976,0.967,curve_n_train_per_task_binary.csv,
+MLP-matched,400,0.971,0.986,0.979,curve_n_train_per_task_binary.csv,
+MLP-matched,800,0.98,0.986,0.979,curve_n_train_per_task_binary.csv,
+RBF-SVM,25,0.928,0.889,0.926,curve_n_train_per_task_binary.csv,
+RBF-SVM,50,0.942,0.921,0.941,curve_n_train_per_task_binary.csv,
+RBF-SVM,100,0.951,0.942,0.952,curve_n_train_per_task_binary.csv,
+RBF-SVM,200,0.964,0.952,0.966,curve_n_train_per_task_binary.csv,
+RBF-SVM,400,0.977,0.958,0.976,curve_n_train_per_task_binary.csv,
+RBF-SVM,800,0.979,0.96,0.978,curve_n_train_per_task_binary.csv,
+RBF-mean,25,0.921,0.855,0.882,curve_n_train_per_task_binary.csv,
+RBF-mean,50,0.925,0.86,0.898,curve_n_train_per_task_binary.csv,
+RBF-mean,100,0.934,0.872,0.906,curve_n_train_per_task_binary.csv,
+RBF-mean,200,0.946,0.873,0.906,curve_n_train_per_task_binary.csv,
+RBF-mean,400,0.95,0.872,0.906,curve_n_train_per_task_binary.csv,
+RBF-mean,800,0.952,0.875,0.906,curve_n_train_per_task_binary.csv,
+RF,25,0.93,0.913,0.931,curve_n_train_per_task_binary.csv,
+RF,50,0.947,0.956,0.957,curve_n_train_per_task_binary.csv,
+RF,100,0.962,0.971,0.963,curve_n_train_per_task_binary.csv,
+RF,200,0.974,0.982,0.971,curve_n_train_per_task_binary.csv,
+RF,400,0.981,0.989,0.979,curve_n_train_per_task_binary.csv,
+RF,800,0.985,0.993,0.987,curve_n_train_per_task_binary.csv,
+RF-all,25,0.944,0.906,0.92,curve_n_train_per_task_binary.csv,
+RF-all,50,0.965,0.945,0.949,curve_n_train_per_task_binary.csv,
+RF-all,100,0.982,0.969,0.971,curve_n_train_per_task_binary.csv,
+RF-all,200,0.989,0.984,0.981,curve_n_train_per_task_binary.csv,
+RF-all,400,0.992,0.991,0.989,curve_n_train_per_task_binary.csv,
+RF-all,800,0.994,0.993,0.994,curve_n_train_per_task_binary.csv,
+best classical,25,0.934,0.915,0.942,curve_n_train_per_task_binary.csv,
+best classical,50,0.948,0.953,0.957,curve_n_train_per_task_binary.csv,
+best classical,100,0.962,0.972,0.962,curve_n_train_per_task_binary.csv,
+best classical,200,0.974,0.982,0.97,curve_n_train_per_task_binary.csv,
+best classical,400,0.981,0.989,0.98,curve_n_train_per_task_binary.csv,
+best classical,800,0.986,0.993,0.987,curve_n_train_per_task_binary.csv,
+best quantum,25,0.946,0.911,0.932,curve_n_train_per_task_binary.csv,
+best quantum,50,0.952,0.943,0.946,curve_n_train_per_task_binary.csv,
+best quantum,100,0.961,0.954,0.958,curve_n_train_per_task_binary.csv,
+best quantum,200,0.974,0.957,0.969,curve_n_train_per_task_binary.csv,
+best quantum,400,0.973,0.972,0.977,curve_n_train_per_task_binary.csv,
+best quantum,800,0.979,0.979,0.982,curve_n_train_per_task_binary.csv,
+A1,25,,,,curve_n_train_per_task_multiclass.csv,0.347
+A1,50,,,,curve_n_train_per_task_multiclass.csv,0.396
+A1,100,,,,curve_n_train_per_task_multiclass.csv,0.399
+A1,200,,,,curve_n_train_per_task_multiclass.csv,0.423
+A12,25,,,,curve_n_train_per_task_multiclass.csv,0.44
+A12,50,,,,curve_n_train_per_task_multiclass.csv,0.428
+A12,100,,,,curve_n_train_per_task_multiclass.csv,0.438
+A12,200,,,,curve_n_train_per_task_multiclass.csv,0.444
+A14,25,,,,curve_n_train_per_task_multiclass.csv,0.637
+A14,50,,,,curve_n_train_per_task_multiclass.csv,0.651
+A14,100,,,,curve_n_train_per_task_multiclass.csv,0.714
+A14,200,,,,curve_n_train_per_task_multiclass.csv,0.714
+A2,25,,,,curve_n_train_per_task_multiclass.csv,0.618
+A2,50,,,,curve_n_train_per_task_multiclass.csv,0.641
+A2,100,,,,curve_n_train_per_task_multiclass.csv,0.66
+A2,200,,,,curve_n_train_per_task_multiclass.csv,0.673
+A3,25,,,,curve_n_train_per_task_multiclass.csv,0.352
+A3,50,,,,curve_n_train_per_task_multiclass.csv,0.363
+A3,100,,,,curve_n_train_per_task_multiclass.csv,0.362
+A3,200,,,,curve_n_train_per_task_multiclass.csv,0.351
+A7,25,,,,curve_n_train_per_task_multiclass.csv,0.517
+A7,50,,,,curve_n_train_per_task_multiclass.csv,0.524
+A7,100,,,,curve_n_train_per_task_multiclass.csv,0.528
+A7,200,,,,curve_n_train_per_task_multiclass.csv,0.52
+A8,25,,,,curve_n_train_per_task_multiclass.csv,0.722
+A8,50,,,,curve_n_train_per_task_multiclass.csv,0.786
+A8,100,,,,curve_n_train_per_task_multiclass.csv,0.82
+A8,200,,,,curve_n_train_per_task_multiclass.csv,0.843
+A9,25,,,,curve_n_train_per_task_multiclass.csv,0.343
+A9,50,,,,curve_n_train_per_task_multiclass.csv,0.366
+A9,100,,,,curve_n_train_per_task_multiclass.csv,0.403
+A9,200,,,,curve_n_train_per_task_multiclass.csv,0.401
+LogReg,25,,,,curve_n_train_per_task_multiclass.csv,0.44
+LogReg,50,,,,curve_n_train_per_task_multiclass.csv,0.445
+LogReg,100,,,,curve_n_train_per_task_multiclass.csv,0.444
+LogReg,200,,,,curve_n_train_per_task_multiclass.csv,0.429
+MLP-matched,25,,,,curve_n_train_per_task_multiclass.csv,0.472
+MLP-matched,50,,,,curve_n_train_per_task_multiclass.csv,0.498
+MLP-matched,100,,,,curve_n_train_per_task_multiclass.csv,0.442
+MLP-matched,200,,,,curve_n_train_per_task_multiclass.csv,0.479
+RBF-SVM,25,,,,curve_n_train_per_task_multiclass.csv,0.623
+RBF-SVM,50,,,,curve_n_train_per_task_multiclass.csv,0.642
+RBF-SVM,100,,,,curve_n_train_per_task_multiclass.csv,0.657
+RBF-SVM,200,,,,curve_n_train_per_task_multiclass.csv,0.684
+RBF-mean,25,,,,curve_n_train_per_task_multiclass.csv,0.525
+RBF-mean,50,,,,curve_n_train_per_task_multiclass.csv,0.549
+RBF-mean,100,,,,curve_n_train_per_task_multiclass.csv,0.536
+RBF-mean,200,,,,curve_n_train_per_task_multiclass.csv,0.518
+RF,25,,,,curve_n_train_per_task_multiclass.csv,0.762
+RF,50,,,,curve_n_train_per_task_multiclass.csv,0.812
+RF,100,,,,curve_n_train_per_task_multiclass.csv,0.853
+RF,200,,,,curve_n_train_per_task_multiclass.csv,0.882
+RF-all,25,,,,curve_n_train_per_task_multiclass.csv,0.824
+RF-all,50,,,,curve_n_train_per_task_multiclass.csv,0.869
+RF-all,100,,,,curve_n_train_per_task_multiclass.csv,0.893
+RF-all,200,,,,curve_n_train_per_task_multiclass.csv,0.915
+best classical,25,,,,curve_n_train_per_task_multiclass.csv,0.762
+best classical,50,,,,curve_n_train_per_task_multiclass.csv,0.812
+best classical,100,,,,curve_n_train_per_task_multiclass.csv,0.853
+best classical,200,,,,curve_n_train_per_task_multiclass.csv,0.882
+best quantum,25,,,,curve_n_train_per_task_multiclass.csv,0.722
+best quantum,50,,,,curve_n_train_per_task_multiclass.csv,0.786
+best quantum,100,,,,curve_n_train_per_task_multiclass.csv,0.82
+best quantum,200,,,,curve_n_train_per_task_multiclass.csv,0.843

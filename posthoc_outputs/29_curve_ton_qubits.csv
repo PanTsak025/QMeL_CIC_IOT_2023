@@ -1,0 +1,125 @@
+model,qubits,DDoS_vs_Normal,Password_vs_Normal,XSS_vs_Normal,source,Types9
+A1,2,0.563,0.638,0.705,curve_qubits_per_task_binary.csv,
+A1,4,0.908,0.643,0.84,curve_qubits_per_task_binary.csv,
+A1,6,0.918,0.7,0.847,curve_qubits_per_task_binary.csv,
+A1,8,0.923,0.876,0.849,curve_qubits_per_task_binary.csv,
+A12,2,0.885,0.881,0.939,curve_qubits_per_task_binary.csv,
+A12,4,0.94,0.902,0.935,curve_qubits_per_task_binary.csv,
+A12,6,0.945,0.908,0.94,curve_qubits_per_task_binary.csv,
+A12,8,0.946,0.908,0.917,curve_qubits_per_task_binary.csv,
+A14,2,0.921,0.907,0.935,curve_qubits_per_task_binary.csv,
+A14,4,0.964,0.94,0.958,curve_qubits_per_task_binary.csv,
+A14,6,0.965,0.948,0.971,curve_qubits_per_task_binary.csv,
+A14,8,0.971,0.957,0.972,curve_qubits_per_task_binary.csv,
+A2,2,0.888,0.897,0.928,curve_qubits_per_task_binary.csv,
+A2,4,0.961,0.93,0.965,curve_qubits_per_task_binary.csv,
+A2,6,0.964,0.96,0.974,curve_qubits_per_task_binary.csv,
+A2,8,0.973,0.974,0.974,curve_qubits_per_task_binary.csv,
+A3,2,0.862,0.834,0.855,curve_qubits_per_task_binary.csv,
+A3,4,0.88,0.853,0.875,curve_qubits_per_task_binary.csv,
+A3,6,0.888,0.843,0.868,curve_qubits_per_task_binary.csv,
+A3,8,0.839,0.873,0.866,curve_qubits_per_task_binary.csv,
+A7,2,0.864,0.839,0.904,curve_qubits_per_task_binary.csv,
+A7,4,0.953,0.884,0.924,curve_qubits_per_task_binary.csv,
+A7,6,0.964,0.913,0.955,curve_qubits_per_task_binary.csv,
+A7,8,0.971,0.907,0.963,curve_qubits_per_task_binary.csv,
+A8,2,0.942,0.92,0.946,curve_qubits_per_task_binary.csv,
+A8,4,0.973,0.959,0.969,curve_qubits_per_task_binary.csv,
+A8,6,0.975,0.979,0.973,curve_qubits_per_task_binary.csv,
+A8,8,0.979,0.934,0.974,curve_qubits_per_task_binary.csv,
+A9,2,0.915,0.879,0.928,curve_qubits_per_task_binary.csv,
+A9,4,0.91,0.91,0.932,curve_qubits_per_task_binary.csv,
+A9,6,0.865,0.882,0.924,curve_qubits_per_task_binary.csv,
+A9,8,0.843,0.845,0.854,curve_qubits_per_task_binary.csv,
+LogReg,2,0.456,0.816,0.84,curve_qubits_per_task_binary.csv,
+LogReg,4,0.909,0.835,0.835,curve_qubits_per_task_binary.csv,
+LogReg,6,0.909,0.843,0.856,curve_qubits_per_task_binary.csv,
+LogReg,8,0.92,0.875,0.89,curve_qubits_per_task_binary.csv,
+MLP-matched,2,0.951,0.942,0.954,curve_qubits_per_task_binary.csv,
+MLP-matched,4,0.967,0.976,0.967,curve_qubits_per_task_binary.csv,
+MLP-matched,6,0.967,0.973,0.968,curve_qubits_per_task_binary.csv,
+MLP-matched,8,0.973,0.979,0.973,curve_qubits_per_task_binary.csv,
+RBF-SVM,2,0.935,0.918,0.941,curve_qubits_per_task_binary.csv,
+RBF-SVM,4,0.964,0.952,0.966,curve_qubits_per_task_binary.csv,
+RBF-SVM,6,0.965,0.952,0.973,curve_qubits_per_task_binary.csv,
+RBF-SVM,8,0.965,0.945,0.974,curve_qubits_per_task_binary.csv,
+RBF-mean,2,0.756,0.817,0.874,curve_qubits_per_task_binary.csv,
+RBF-mean,4,0.946,0.873,0.906,curve_qubits_per_task_binary.csv,
+RBF-mean,6,0.961,0.902,0.919,curve_qubits_per_task_binary.csv,
+RBF-mean,8,0.962,0.914,0.923,curve_qubits_per_task_binary.csv,
+RF,2,0.964,0.973,0.968,curve_qubits_per_task_binary.csv,
+RF,4,0.974,0.982,0.971,curve_qubits_per_task_binary.csv,
+RF,6,0.979,0.984,0.978,curve_qubits_per_task_binary.csv,
+RF,8,0.982,0.983,0.982,curve_qubits_per_task_binary.csv,
+RF-all,2,0.989,0.984,0.981,curve_qubits_per_task_binary.csv,
+RF-all,4,0.989,0.984,0.981,curve_qubits_per_task_binary.csv,
+RF-all,6,0.989,0.984,0.981,curve_qubits_per_task_binary.csv,
+RF-all,8,0.989,0.984,0.981,curve_qubits_per_task_binary.csv,
+best classical,2,0.962,0.973,0.968,curve_qubits_per_task_binary.csv,
+best classical,4,0.974,0.982,0.97,curve_qubits_per_task_binary.csv,
+best classical,6,0.979,0.984,0.979,curve_qubits_per_task_binary.csv,
+best classical,8,0.982,0.982,0.982,curve_qubits_per_task_binary.csv,
+best quantum,2,0.942,0.915,0.94,curve_qubits_per_task_binary.csv,
+best quantum,4,0.974,0.957,0.969,curve_qubits_per_task_binary.csv,
+best quantum,6,0.976,0.979,0.974,curve_qubits_per_task_binary.csv,
+best quantum,8,0.978,0.975,0.974,curve_qubits_per_task_binary.csv,
+A1,2,,,,curve_qubits_per_task_multiclass.csv,0.371
+A1,4,,,,curve_qubits_per_task_multiclass.csv,0.423
+A1,6,,,,curve_qubits_per_task_multiclass.csv,0.471
+A1,8,,,,curve_qubits_per_task_multiclass.csv,0.491
+A12,4,,,,curve_qubits_per_task_multiclass.csv,0.444
+A12,6,,,,curve_qubits_per_task_multiclass.csv,0.525
+A12,8,,,,curve_qubits_per_task_multiclass.csv,0.512
+A14,4,,,,curve_qubits_per_task_multiclass.csv,0.714
+A14,6,,,,curve_qubits_per_task_multiclass.csv,0.818
+A14,8,,,,curve_qubits_per_task_multiclass.csv,0.814
+A2,2,,,,curve_qubits_per_task_multiclass.csv,0.529
+A2,4,,,,curve_qubits_per_task_multiclass.csv,0.673
+A2,6,,,,curve_qubits_per_task_multiclass.csv,0.784
+A2,8,,,,curve_qubits_per_task_multiclass.csv,0.814
+A3,4,,,,curve_qubits_per_task_multiclass.csv,0.351
+A3,6,,,,curve_qubits_per_task_multiclass.csv,0.494
+A3,8,,,,curve_qubits_per_task_multiclass.csv,0.357
+A7,2,,,,curve_qubits_per_task_multiclass.csv,0.4
+A7,4,,,,curve_qubits_per_task_multiclass.csv,0.52
+A7,6,,,,curve_qubits_per_task_multiclass.csv,0.631
+A7,8,,,,curve_qubits_per_task_multiclass.csv,0.678
+A8,2,,,,curve_qubits_per_task_multiclass.csv,0.631
+A8,4,,,,curve_qubits_per_task_multiclass.csv,0.843
+A8,6,,,,curve_qubits_per_task_multiclass.csv,0.872
+A8,8,,,,curve_qubits_per_task_multiclass.csv,0.862
+A9,4,,,,curve_qubits_per_task_multiclass.csv,0.401
+A9,6,,,,curve_qubits_per_task_multiclass.csv,0.425
+A9,8,,,,curve_qubits_per_task_multiclass.csv,0.35
+LogReg,2,,,,curve_qubits_per_task_multiclass.csv,0.339
+LogReg,4,,,,curve_qubits_per_task_multiclass.csv,0.429
+LogReg,6,,,,curve_qubits_per_task_multiclass.csv,0.532
+LogReg,8,,,,curve_qubits_per_task_multiclass.csv,0.633
+MLP-matched,2,,,,curve_qubits_per_task_multiclass.csv,0.19
+MLP-matched,4,,,,curve_qubits_per_task_multiclass.csv,0.479
+MLP-matched,6,,,,curve_qubits_per_task_multiclass.csv,0.605
+MLP-matched,8,,,,curve_qubits_per_task_multiclass.csv,0.657
+RBF-SVM,2,,,,curve_qubits_per_task_multiclass.csv,0.651
+RBF-SVM,4,,,,curve_qubits_per_task_multiclass.csv,0.684
+RBF-SVM,6,,,,curve_qubits_per_task_multiclass.csv,0.772
+RBF-SVM,8,,,,curve_qubits_per_task_multiclass.csv,0.788
+RBF-mean,2,,,,curve_qubits_per_task_multiclass.csv,0.411
+RBF-mean,4,,,,curve_qubits_per_task_multiclass.csv,0.518
+RBF-mean,6,,,,curve_qubits_per_task_multiclass.csv,0.62
+RBF-mean,8,,,,curve_qubits_per_task_multiclass.csv,0.64
+RF,2,,,,curve_qubits_per_task_multiclass.csv,0.852
+RF,4,,,,curve_qubits_per_task_multiclass.csv,0.882
+RF,6,,,,curve_qubits_per_task_multiclass.csv,0.897
+RF,8,,,,curve_qubits_per_task_multiclass.csv,0.903
+RF-all,2,,,,curve_qubits_per_task_multiclass.csv,0.915
+RF-all,4,,,,curve_qubits_per_task_multiclass.csv,0.915
+RF-all,6,,,,curve_qubits_per_task_multiclass.csv,0.915
+RF-all,8,,,,curve_qubits_per_task_multiclass.csv,0.915
+best classical,2,,,,curve_qubits_per_task_multiclass.csv,0.852
+best classical,4,,,,curve_qubits_per_task_multiclass.csv,0.882
+best classical,6,,,,curve_qubits_per_task_multiclass.csv,0.897
+best classical,8,,,,curve_qubits_per_task_multiclass.csv,0.903
+best quantum,2,,,,curve_qubits_per_task_multiclass.csv,0.63
+best quantum,4,,,,curve_qubits_per_task_multiclass.csv,0.843
+best quantum,6,,,,curve_qubits_per_task_multiclass.csv,0.872
+best quantum,8,,,,curve_qubits_per_task_multiclass.csv,0.862
